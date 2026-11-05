@@ -1,0 +1,3 @@
+User-agent: *
+Disallow:
+Sitemap: https://juliegallxry.github.io/juliegallxry/sitemap.xml
