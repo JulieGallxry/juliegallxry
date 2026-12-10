@@ -2,12 +2,42 @@
     "version": "https://jsonfeed.org/version/1",
     "title": "Julie Gallxry",
     "description": "",
-    "home_page_url": "https://juliegallxry.github.io/juliegallxry",
-    "feed_url": "https://juliegallxry.github.io/juliegallxry/feed.json",
+    "home_page_url": "https://juliegallxry.com",
+    "feed_url": "https://juliegallxry.com/feed.json",
     "user_comment": "",
     "author": {
         "name": "Julie"
     },
     "items": [
+        {
+            "id": "https://juliegallxry.com/drift-and-glow/",
+            "url": "https://juliegallxry.com/drift-and-glow/",
+            "title": "Drift &amp; Glow",
+            "summary": "ashjk",
+            "content_html": "<p>ashjk</p>",
+            "image": "https://juliegallxry.com/media/posts/2/matches.jpg",
+            "author": {
+                "name": "Julie"
+            },
+            "tags": [
+            ],
+            "date_published": "2026-11-06T19:50:04-08:00",
+            "date_modified": "2026-11-06T19:50:04-08:00"
+        },
+        {
+            "id": "https://juliegallxry.com/loom/",
+            "url": "https://juliegallxry.com/loom/",
+            "title": "loom",
+            "summary": "asdasd",
+            "content_html": "<p>asdasd</p>",
+            "image": "https://juliegallxry.com/media/posts/1/Portfolio-1080x1080-FINAL-copy-2-18-Artboard-18.JPG",
+            "author": {
+                "name": "Julie"
+            },
+            "tags": [
+            ],
+            "date_published": "2026-11-05T15:42:20-08:00",
+            "date_modified": "2026-11-05T15:42:20-08:00"
+        }
     ]
 }

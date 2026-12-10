@@ -1,12 +1,58 @@
 <?xml version="1.0" encoding="utf-8"?>
 <feed xmlns="http://www.w3.org/2005/Atom" xmlns:media="http://search.yahoo.com/mrss/">
     <title>Julie Gallxry</title>
-    <link href="https://juliegallxry.github.io/juliegallxry/feed.xml" rel="self" />
-    <link href="https://juliegallxry.github.io/juliegallxry" />
-    <updated>1969-12-31T16:00:00-08:00</updated>
+    <link href="https://juliegallxry.com/feed.xml" rel="self" />
+    <link href="https://juliegallxry.com" />
+    <updated>2026-11-06T19:50:04-08:00</updated>
     <author>
         <name>Julie</name>
     </author>
-    <id>https://juliegallxry.github.io/juliegallxry</id>
+    <id>https://juliegallxry.com</id>
 
+    <entry>
+        <title>Drift &amp; Glow</title>
+        <author>
+            <name>Julie</name>
+        </author>
+        <link href="https://juliegallxry.com/drift-and-glow/"/>
+        <id>https://juliegallxry.com/drift-and-glow/</id>
+        <media:content url="https://juliegallxry.com/media/posts/2/matches.jpg" medium="image" />
+
+        <updated>2026-11-06T19:50:04-08:00</updated>
+            <summary type="html">
+                <![CDATA[
+                        <img src="https://juliegallxry.com/media/posts/2/matches.jpg" alt="" />
+                    ashjk
+                ]]>
+            </summary>
+        <content type="html">
+            <![CDATA[
+                    <p><img src="https://juliegallxry.com/media/posts/2/matches.jpg" class="type:primaryImage" alt="" /></p>
+                <p>ashjk</p>
+            ]]>
+        </content>
+    </entry>
+    <entry>
+        <title>loom</title>
+        <author>
+            <name>Julie</name>
+        </author>
+        <link href="https://juliegallxry.com/loom/"/>
+        <id>https://juliegallxry.com/loom/</id>
+        <media:content url="https://juliegallxry.com/media/posts/1/Portfolio-1080x1080-FINAL-copy-2-18-Artboard-18.JPG" medium="image" />
+
+        <updated>2026-11-05T15:42:20-08:00</updated>
+            <summary type="html">
+                <![CDATA[
+                        <img src="https://juliegallxry.com/media/posts/1/Portfolio-1080x1080-FINAL-copy-2-18-Artboard-18.JPG" alt="" />
+                    asdasd
+                ]]>
+            </summary>
+        <content type="html">
+            <![CDATA[
+                    <p><img src="https://juliegallxry.com/media/posts/1/Portfolio-1080x1080-FINAL-copy-2-18-Artboard-18.JPG" class="type:primaryImage" alt="" /></p>
+                <p>asdasd</p>
+            ]]>
+        </content>
+    </entry>
 </feed>

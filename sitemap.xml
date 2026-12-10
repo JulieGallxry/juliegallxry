@@ -1,7 +1,23 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<?xml-stylesheet type="text/xsl" href="https://juliegallxry.github.io/juliegallxry/sitemap.xsl"?>
+<?xml-stylesheet type="text/xsl" href="https://juliegallxry.com/sitemap.xsl"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.sitemaps.org/schemas/sitemap/0.9 http://www.sitemaps.org/schemas/sitemap/0.9/sitemap.xsd" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
 <url>
-<loc>https://juliegallxry.github.io/juliegallxry/</loc>
+<loc>https://juliegallxry.com/</loc>
+</url>
+<url>
+<loc>https://juliegallxry.com/drift-and-glow/</loc>
+<lastmod>2026-11-06T19:50:04-08:00</lastmod>
+<image:image>
+<image:loc>https://juliegallxry.com/media/posts/2/matches.jpg</image:loc>
+<image:title><![CDATA[]]></image:title>
+</image:image>
+</url>
+<url>
+<loc>https://juliegallxry.com/loom/</loc>
+<lastmod>2026-11-05T15:42:20-08:00</lastmod>
+<image:image>
+<image:loc>https://juliegallxry.com/media/posts/1/Portfolio-1080x1080-FINAL-copy-2-18-Artboard-18.JPG</image:loc>
+<image:title><![CDATA[]]></image:title>
+</image:image>
 </url>
 </urlset>
