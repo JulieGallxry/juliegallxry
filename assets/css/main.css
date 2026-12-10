@@ -55,14 +55,20 @@ ul { list-style: none; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
 
 
-/* ---------- Cursor: "Cursor2" from Figma — 12 x 12 black square, 5 white stripes ---------- */
+/* ---------- Cursor: "Cursor2" from Figma (12 x 12, five white bars) ----------
+   Pixel-aligned images so every bar shows: 1x and 2x are drawn on the pixel grid,
+   3x is the exact export from Figma. */
 
 html, html * {
-    cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12' shape-rendering='crispEdges'%3E%3Crect width='12' height='12' fill='%23000'/%3E%3Crect x='0.5625' y='0' width='1.125' height='12' fill='%23fff'/%3E%3Crect x='3' y='0' width='1.125' height='12' fill='%23fff'/%3E%3Crect x='5.4375' y='0' width='1.125' height='12' fill='%23fff'/%3E%3Crect x='7.875' y='0' width='1.125' height='12' fill='%23fff'/%3E%3Crect x='10.3125' y='0' width='1.125' height='12' fill='%23fff'/%3E%3C/svg%3E") 6 6, auto;
+    cursor: url("../images/cursor@1x.png") 6 6, auto;
+    cursor: -webkit-image-set(url("../images/cursor@1x.png") 1x, url("../images/cursor@2x.png") 2x, url("../images/cursor@3x.png") 3x) 6 6, auto;
+    cursor: image-set(url("../images/cursor@1x.png") 1x, url("../images/cursor@2x.png") 2x, url("../images/cursor@3x.png") 3x) 6 6, auto;
 }
-/* On the dark footer the cursor inverts (white square, black stripes) so it stays visible */
+/* On the dark footer the cursor inverts so it stays visible */
 .footer, .footer * {
-    cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12' shape-rendering='crispEdges'%3E%3Crect width='12' height='12' fill='%23fff'/%3E%3Crect x='0.5625' y='0' width='1.125' height='12' fill='%23000'/%3E%3Crect x='3' y='0' width='1.125' height='12' fill='%23000'/%3E%3Crect x='5.4375' y='0' width='1.125' height='12' fill='%23000'/%3E%3Crect x='7.875' y='0' width='1.125' height='12' fill='%23000'/%3E%3Crect x='10.3125' y='0' width='1.125' height='12' fill='%23000'/%3E%3C/svg%3E") 6 6, auto;
+    cursor: url("../images/cursor-invert@1x.png") 6 6, auto;
+    cursor: -webkit-image-set(url("../images/cursor-invert@1x.png") 1x, url("../images/cursor-invert@2x.png") 2x, url("../images/cursor-invert@3x.png") 3x) 6 6, auto;
+    cursor: image-set(url("../images/cursor-invert@1x.png") 1x, url("../images/cursor-invert@2x.png") 2x, url("../images/cursor-invert@3x.png") 3x) 6 6, auto;
 }
 
 /* ---------- Shared ---------------------------------------------------- */
