@@ -55,20 +55,43 @@ ul { list-style: none; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
 
 
-/* ---------- Cursor: "Cursor2" from Figma (12 x 12, five white bars) ----------
-   Pixel-aligned images so every bar shows: 1x and 2x are drawn on the pixel grid,
-   3x is the exact export from Figma. */
+/* ---------- Cursor (24 x 24, designs from Figma) ------------------------------
+   Default: striped square ("Cursor2").
+   Hovering a link or button: checkerboard ("Cursor4").
+   Clicking a link or button: white circle ("Cursor3"), held briefly by scripts.js.
+   Over the dark footer each one is inverted so it stays visible. */
 
 html, html * {
-    cursor: url("../images/cursor@1x.png") 6 6, auto;
-    cursor: -webkit-image-set(url("../images/cursor@1x.png") 1x, url("../images/cursor@2x.png") 2x, url("../images/cursor@3x.png") 3x) 6 6, auto;
-    cursor: image-set(url("../images/cursor@1x.png") 1x, url("../images/cursor@2x.png") 2x, url("../images/cursor@3x.png") 3x) 6 6, auto;
+    cursor: url("../images/cursor@1x.png") 12 12, auto;
+    cursor: -webkit-image-set(url("../images/cursor@1x.png") 1x, url("../images/cursor@2x.png") 2x, url("../images/cursor@3x.png") 3x) 12 12, auto;
+    cursor: image-set(url("../images/cursor@1x.png") 1x, url("../images/cursor@2x.png") 2x, url("../images/cursor@3x.png") 3x) 12 12, auto;
 }
-/* On the dark footer the cursor inverts so it stays visible */
 .footer, .footer * {
-    cursor: url("../images/cursor-invert@1x.png") 6 6, auto;
-    cursor: -webkit-image-set(url("../images/cursor-invert@1x.png") 1x, url("../images/cursor-invert@2x.png") 2x, url("../images/cursor-invert@3x.png") 3x) 6 6, auto;
-    cursor: image-set(url("../images/cursor-invert@1x.png") 1x, url("../images/cursor-invert@2x.png") 2x, url("../images/cursor-invert@3x.png") 3x) 6 6, auto;
+    cursor: url("../images/cursor-invert@1x.png") 12 12, auto;
+    cursor: -webkit-image-set(url("../images/cursor-invert@1x.png") 1x, url("../images/cursor-invert@2x.png") 2x, url("../images/cursor-invert@3x.png") 3x) 12 12, auto;
+    cursor: image-set(url("../images/cursor-invert@1x.png") 1x, url("../images/cursor-invert@2x.png") 2x, url("../images/cursor-invert@3x.png") 3x) 12 12, auto;
+}
+a, a *, button, button *, label, summary {
+    cursor: url("../images/cursor-hover@1x.png") 12 12, auto;
+    cursor: -webkit-image-set(url("../images/cursor-hover@1x.png") 1x, url("../images/cursor-hover@2x.png") 2x, url("../images/cursor-hover@3x.png") 3x) 12 12, auto;
+    cursor: image-set(url("../images/cursor-hover@1x.png") 1x, url("../images/cursor-hover@2x.png") 2x, url("../images/cursor-hover@3x.png") 3x) 12 12, auto;
+}
+.footer a, .footer a *, .footer button, .footer button * {
+    cursor: url("../images/cursor-hover-invert@1x.png") 12 12, auto;
+    cursor: -webkit-image-set(url("../images/cursor-hover-invert@1x.png") 1x, url("../images/cursor-hover-invert@2x.png") 2x, url("../images/cursor-hover-invert@3x.png") 3x) 12 12, auto;
+    cursor: image-set(url("../images/cursor-hover-invert@1x.png") 1x, url("../images/cursor-hover-invert@2x.png") 2x, url("../images/cursor-hover-invert@3x.png") 3x) 12 12, auto;
+}
+a:active, a:active *, button:active, button:active *,
+html.is-clicking, html.is-clicking * {
+    cursor: url("../images/cursor-click@1x.png") 12 12, auto;
+    cursor: -webkit-image-set(url("../images/cursor-click@1x.png") 1x, url("../images/cursor-click@2x.png") 2x, url("../images/cursor-click@3x.png") 3x) 12 12, auto;
+    cursor: image-set(url("../images/cursor-click@1x.png") 1x, url("../images/cursor-click@2x.png") 2x, url("../images/cursor-click@3x.png") 3x) 12 12, auto;
+}
+.footer a:active, .footer a:active *,
+html.is-clicking .footer, html.is-clicking .footer * {
+    cursor: url("../images/cursor-click-invert@1x.png") 12 12, auto;
+    cursor: -webkit-image-set(url("../images/cursor-click-invert@1x.png") 1x, url("../images/cursor-click-invert@2x.png") 2x, url("../images/cursor-click-invert@3x.png") 3x) 12 12, auto;
+    cursor: image-set(url("../images/cursor-click-invert@1x.png") 1x, url("../images/cursor-click-invert@2x.png") 2x, url("../images/cursor-click-invert@3x.png") 3x) 12 12, auto;
 }
 
 /* ---------- Shared ---------------------------------------------------- */

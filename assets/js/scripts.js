@@ -16,4 +16,20 @@
             });
         });
     }
+
+    // Cursor: show the circle when a link or button is clicked, and hold it
+    // for a moment so it is visible even on a quick click.
+    var root = document.documentElement;
+    var clickTimer;
+    document.addEventListener('mousedown', function (e) {
+        if (e.button !== 0) return;
+        if (!e.target.closest || !e.target.closest('a, button, label, summary')) return;
+        clearTimeout(clickTimer);
+        root.classList.add('is-clicking');
+    });
+    document.addEventListener('mouseup', function () {
+        clearTimeout(clickTimer);
+        clickTimer = setTimeout(function () { root.classList.remove('is-clicking'); }, 350);
+    });
+    window.addEventListener('pageshow', function () { root.classList.remove('is-clicking'); });
 })();
