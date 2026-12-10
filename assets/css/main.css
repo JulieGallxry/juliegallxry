@@ -71,7 +71,7 @@ html, html * {
     cursor: -webkit-image-set(url("../images/cursor-invert@1x.png") 1x, url("../images/cursor-invert@2x.png") 2x, url("../images/cursor-invert@3x.png") 3x) 12 12, auto;
     cursor: image-set(url("../images/cursor-invert@1x.png") 1x, url("../images/cursor-invert@2x.png") 2x, url("../images/cursor-invert@3x.png") 3x) 12 12, auto;
 }
-a, a *, button, button *, label, summary {
+a, a *, button, button *, label, summary, .js-drag, .js-drag * {
     cursor: url("../images/cursor-hover@1x.png") 12 12, auto;
     cursor: -webkit-image-set(url("../images/cursor-hover@1x.png") 1x, url("../images/cursor-hover@2x.png") 2x, url("../images/cursor-hover@3x.png") 3x) 12 12, auto;
     cursor: image-set(url("../images/cursor-hover@1x.png") 1x, url("../images/cursor-hover@2x.png") 2x, url("../images/cursor-hover@3x.png") 3x) 12 12, auto;
@@ -82,7 +82,7 @@ a, a *, button, button *, label, summary {
     cursor: image-set(url("../images/cursor-hover-invert@1x.png") 1x, url("../images/cursor-hover-invert@2x.png") 2x, url("../images/cursor-hover-invert@3x.png") 3x) 12 12, auto;
 }
 a:active, a:active *, button:active, button:active *,
-html.is-clicking, html.is-clicking * {
+html.is-clicking, html.is-clicking *, html.is-dragging, html.is-dragging * {
     cursor: url("../images/cursor-click@1x.png") 12 12, auto;
     cursor: -webkit-image-set(url("../images/cursor-click@1x.png") 1x, url("../images/cursor-click@2x.png") 2x, url("../images/cursor-click@3x.png") 3x) 12 12, auto;
     cursor: image-set(url("../images/cursor-click@1x.png") 1x, url("../images/cursor-click@2x.png") 2x, url("../images/cursor-click@3x.png") 3x) 12 12, auto;
@@ -130,6 +130,15 @@ html.has-anim-cursor, html.has-anim-cursor * { cursor: none !important; }
 @media (prefers-reduced-motion: reduce) {
     .anim-cursor, .anim-cursor__layer { transition: none !important; }
 }
+
+/* ---------- Movable hero pieces (scripts.js) --------------------------------
+   On computers with a mouse, every piece of the first screen except the buttons
+   can be dragged around. Positions reset when the page reloads. */
+
+html.can-drag .js-drag { -webkit-user-select: none; user-select: none; touch-action: none; }
+html.can-drag .js-drag.is-dragging { transition: none; }
+.hero__btn { z-index: 1000; }               /* buttons always stay on top and in place */
+html.is-dragging, html.is-dragging * { -webkit-user-select: none; user-select: none; }
 
 /* ---------- Shared ---------------------------------------------------- */
 
