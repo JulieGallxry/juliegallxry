@@ -94,6 +94,43 @@ html.is-clicking .footer, html.is-clicking .footer * {
     cursor: image-set(url("../images/cursor-click-invert@1x.png") 1x, url("../images/cursor-click-invert@2x.png") 2x, url("../images/cursor-click-invert@3x.png") 3x) 12 12, auto;
 }
 
+/* ---------- Animated cursor (built by scripts.js) ---------------------------
+   On computers with a mouse, scripts.js hides the normal cursor and draws this
+   24 x 24 box instead, so the three designs can blend smoothly:
+   stripes -> checkerboard on hover -> circle on click. Inverted over the footer.
+   If scripts don't run, the image cursors above are used instead. */
+
+html.has-anim-cursor, html.has-anim-cursor * { cursor: none !important; }
+.anim-cursor {
+    position: fixed; left: 0; top: 0; z-index: 2147483647;
+    width: 24px; height: 24px; margin: -12px 0 0 -12px;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.2s ease, filter 0.3s ease;
+    will-change: transform;
+}
+.anim-cursor.is-visible { opacity: 1; }
+.anim-cursor.is-inverted { filter: invert(1); }
+.anim-cursor__layer {
+    position: absolute; inset: 0;
+    background-size: 24px 24px; background-repeat: no-repeat;
+    transition: opacity 0.28s ease, transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.anim-cursor__layer--stripes { background-image: url("../images/cursor@3x.png"); background-image: -webkit-image-set(url("../images/cursor@1x.png") 1x, url("../images/cursor@2x.png") 2x, url("../images/cursor@3x.png") 3x); background-image: image-set(url("../images/cursor@1x.png") 1x, url("../images/cursor@2x.png") 2x, url("../images/cursor@3x.png") 3x); }
+.anim-cursor__layer--checker { background-image: url("../images/cursor-hover@3x.png"); background-image: -webkit-image-set(url("../images/cursor-hover@1x.png") 1x, url("../images/cursor-hover@2x.png") 2x, url("../images/cursor-hover@3x.png") 3x); background-image: image-set(url("../images/cursor-hover@1x.png") 1x, url("../images/cursor-hover@2x.png") 2x, url("../images/cursor-hover@3x.png") 3x); opacity: 0; transform: scale(0.4) rotate(-90deg); }
+.anim-cursor__layer--circle  { background-image: url("../images/cursor-click@3x.png"); background-image: -webkit-image-set(url("../images/cursor-click@1x.png") 1x, url("../images/cursor-click@2x.png") 2x, url("../images/cursor-click@3x.png") 3x); background-image: image-set(url("../images/cursor-click@1x.png") 1x, url("../images/cursor-click@2x.png") 2x, url("../images/cursor-click@3x.png") 3x); opacity: 0; transform: scale(0.3); }
+
+.anim-cursor.is-hover .anim-cursor__layer--stripes { opacity: 0; transform: scale(0.6); }
+.anim-cursor.is-hover .anim-cursor__layer--checker { opacity: 1; transform: none; }
+
+.anim-cursor.is-click .anim-cursor__layer--stripes,
+.anim-cursor.is-click .anim-cursor__layer--checker { opacity: 0; transform: scale(0.6); }
+.anim-cursor.is-click .anim-cursor__layer--circle { opacity: 1; transform: none; }
+
+@media (prefers-reduced-motion: reduce) {
+    .anim-cursor, .anim-cursor__layer { transition: none !important; }
+}
+
 /* ---------- Shared ---------------------------------------------------- */
 
 .btn {
