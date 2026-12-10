@@ -55,14 +55,14 @@ ul { list-style: none; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
 
 
-/* ---------- Cursor: the blue box from Figma (12 x 12) ------------------- */
+/* ---------- Cursor: "Cursor2" from Figma — 12 x 12 black square, 5 white stripes ---------- */
 
 html, html * {
-    cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12'%3E%3Crect width='12' height='12' fill='%231a26d9'/%3E%3C/svg%3E") 6 6, auto;
+    cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12' shape-rendering='crispEdges'%3E%3Crect width='12' height='12' fill='%23000'/%3E%3Crect x='0.5625' y='0' width='1.125' height='12' fill='%23fff'/%3E%3Crect x='3' y='0' width='1.125' height='12' fill='%23fff'/%3E%3Crect x='5.4375' y='0' width='1.125' height='12' fill='%23fff'/%3E%3Crect x='7.875' y='0' width='1.125' height='12' fill='%23fff'/%3E%3Crect x='10.3125' y='0' width='1.125' height='12' fill='%23fff'/%3E%3C/svg%3E") 6 6, auto;
 }
-/* On the blue projects section the box inverts (#1a26d9 -> #e5d926) */
-.work, .work * {
-    cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12'%3E%3Crect width='12' height='12' fill='%23e5d926'/%3E%3C/svg%3E") 6 6, auto;
+/* On the dark footer the cursor inverts (white square, black stripes) so it stays visible */
+.footer, .footer * {
+    cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12' shape-rendering='crispEdges'%3E%3Crect width='12' height='12' fill='%23fff'/%3E%3Crect x='0.5625' y='0' width='1.125' height='12' fill='%23000'/%3E%3Crect x='3' y='0' width='1.125' height='12' fill='%23000'/%3E%3Crect x='5.4375' y='0' width='1.125' height='12' fill='%23000'/%3E%3Crect x='7.875' y='0' width='1.125' height='12' fill='%23000'/%3E%3Crect x='10.3125' y='0' width='1.125' height='12' fill='%23000'/%3E%3C/svg%3E") 6 6, auto;
 }
 
 /* ---------- Shared ---------------------------------------------------- */
