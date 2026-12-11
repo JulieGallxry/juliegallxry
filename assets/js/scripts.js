@@ -34,6 +34,8 @@
     // piece only, and never again once they've dragged something
     // (remembered in their browser, so returning visitors aren't nagged).
     var BUBBLE_LIMIT = 1;            // show it on the very first hover only
+    var BUBBLE_DELAY = 350;          // ms the cursor must rest on a piece before it shows
+    var bubbleTimer = null;
     var bubbleShows = 0;
     var dragLearned = false;
     try { dragLearned = localStorage.getItem('jg-drag-learned') === '1'; } catch (err) {}
@@ -89,12 +91,20 @@
             var el = target && target.closest ? target : null;
             cur.classList.toggle('is-inverted', !!(el && el.closest('.footer')));
             var canDrag = root.classList.contains('can-drag') && !!(el && el.closest('.js-drag')) && !(el && el.closest(LINKS));
-            var showBubble = canDrag && !root.classList.contains('is-dragging') && !dragLearned;
-            if (showBubble && !cur.classList.contains('is-over-drag')) {
-                if (bubbleShows >= BUBBLE_LIMIT) showBubble = false;
-                else bubbleShows++;
+            var wantBubble = canDrag && !root.classList.contains('is-dragging') && !dragLearned;
+            if (!wantBubble) {
+                clearTimeout(bubbleTimer); bubbleTimer = null;
+                cur.classList.remove('is-over-drag');
+            } else if (!cur.classList.contains('is-over-drag') && !bubbleTimer && bubbleShows < BUBBLE_LIMIT) {
+                // only count it once the cursor has rested on a piece for a moment,
+                // so just passing over the big name on the way down doesn't use it up
+                bubbleTimer = setTimeout(function () {
+                    bubbleTimer = null;
+                    if (dragLearned || root.classList.contains('is-dragging')) return;
+                    bubbleShows++;
+                    cur.classList.add('is-over-drag');
+                }, BUBBLE_DELAY);
             }
-            cur.classList.toggle('is-over-drag', showBubble);
         }
 
         // pointer events (not mouse events) so the cursor keeps tracking while a piece is dragged
