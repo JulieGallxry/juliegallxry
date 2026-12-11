@@ -295,3 +295,54 @@
         document.addEventListener('visibilitychange', function () { if (!document.hidden) play(); });
     });
 })();
+
+/* ---------- Featured work strips: drag sideways with the mouse ------------
+   Trackpads, touch and shift-scroll already move the strips natively; this
+   lets a mouse grab a strip and pull it, with a little glide on release. */
+(function () {
+    var strips = document.querySelectorAll('.feat__strip');
+    if (!strips.length) return;
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    Array.prototype.forEach.call(strips, function (strip) {
+        var down = false, moved = false, startX = 0, startLeft = 0, lastX = 0, lastT = 0, vel = 0, raf = 0, id = null;
+
+        strip.addEventListener('pointerdown', function (e) {
+            if (e.pointerType !== 'mouse' || e.button !== 0) return;
+            cancelAnimationFrame(raf);
+            down = true; moved = false; id = e.pointerId;
+            startX = lastX = e.clientX; startLeft = strip.scrollLeft; lastT = performance.now(); vel = 0;
+        });
+        strip.addEventListener('pointermove', function (e) {
+            if (!down || e.pointerId !== id) return;
+            var dx = e.clientX - startX;
+            if (!moved && Math.abs(dx) > 5) {
+                moved = true; strip.classList.add('is-grabbing');
+                try { strip.setPointerCapture(id); } catch (err) {}
+            }
+            if (!moved) return;
+            strip.scrollLeft = startLeft - dx;
+            var now = performance.now(), dt = Math.max(1, now - lastT);
+            vel = (lastX - e.clientX) / dt; lastX = e.clientX; lastT = now;
+            e.preventDefault();
+        });
+        function end(e) {
+            if (!down || (e && e.pointerId !== id)) return;
+            down = false;
+            if (!moved) return;
+            setTimeout(function () { strip.classList.remove('is-grabbing'); }, 0);
+            if (reduce) return;
+            var v = vel * 16;                     /* px per frame */
+            (function glide() {
+                if (Math.abs(v) < 0.4) return;
+                strip.scrollLeft += v; v *= 0.93;
+                raf = requestAnimationFrame(glide);
+            })();
+        }
+        strip.addEventListener('pointerup', end);
+        strip.addEventListener('pointercancel', end);
+        /* a drag should never count as a click on a link inside the strip */
+        strip.addEventListener('click', function (e) { if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; } }, true);
+        strip.addEventListener('dragstart', function (e) { e.preventDefault(); });
+    });
+})();

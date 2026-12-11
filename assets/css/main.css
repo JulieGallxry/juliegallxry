@@ -31,6 +31,8 @@
     --u: min(calc(100vw / 1440), calc(100svh / 900));
     --gx: calc((100vw - 1440 * var(--u)) / 2);   /* side gutter when the screen is wider than the design */
     --font: "Inter", "Helvetica Neue", Arial, sans-serif;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Times New Roman", serif;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -248,14 +250,14 @@ html.is-dragging, html.is-dragging * { -webkit-user-select: none; user-select: n
 
 /* ---------- Work (Figma y 1800–3295) ----------------------------------- */
 
-.work { height: calc(1495 * var(--u)); background: var(--blue); color: #fff; }
+.work { height: auto; padding: calc(100 * var(--u)) 0 calc(140 * var(--u)); background: #fff; color: var(--ink); border-top: 1px dotted rgba(35, 35, 35, 0.5); border-bottom: 1px dotted rgba(35, 35, 35, 0.5); }
 .work__title {
     position: absolute; left: calc(var(--gx) + 40 * var(--u)); top: calc(80 * var(--u)); width: calc(720 * var(--u));
-    color: var(--paper); font-size: calc(100 * var(--u)); font-weight: 600; line-height: 1.1; letter-spacing: -0.025em; text-transform: uppercase;
+    color: var(--ink); font-size: calc(100 * var(--u)); font-weight: 600; line-height: 1.1; letter-spacing: -0.025em; text-transform: uppercase;
 }
-.work__aside { position: absolute; left: calc(var(--gx) + 1086 * var(--u)); top: calc(80 * var(--u)); width: calc(314 * var(--u)); color: var(--paper); font-size: calc(16 * var(--u)); }
+.work__aside { position: absolute; left: calc(var(--gx) + 1086 * var(--u)); top: calc(80 * var(--u)); width: calc(314 * var(--u)); color: var(--ink); font-size: calc(16 * var(--u)); }
 .work__aside .btn { position: absolute; left: 0; top: calc(135 * var(--u)); }
-.work__idx { left: calc(var(--gx) + 918 * var(--u)); top: calc(326 * var(--u)); width: calc(39 * var(--u)); color: #fff; }
+.work__idx { left: calc(var(--gx) + 918 * var(--u)); top: calc(326 * var(--u)); width: calc(39 * var(--u)); color: var(--ink); }
 
 .cards { position: absolute; inset: 0; }
 .card { position: absolute; width: calc(527 * var(--u)); }
@@ -289,6 +291,60 @@ html.is-dragging, html.is-dragging * { -webkit-user-select: none; user-select: n
 .card:nth-child(2) .card__more { left: calc(412 * var(--u)); top: 0; }
 .card:nth-child(3) .card__more { display: none; }
 .card__link:hover .card__more, .card__link:hover .card__title { text-decoration: underline; text-underline-offset: 4px; }
+
+/* ---------- Featured work rows (Adam Ho-style scrolling strips) -------- */
+
+.feats { position: relative; display: flex; flex-direction: column; gap: calc(96 * var(--u)); }
+.feat { position: relative; }
+.feat__label, .feat__head { margin-left: calc(var(--gx) + 40 * var(--u)); margin-right: calc(var(--gx) + 40 * var(--u)); }
+.feat__label {
+    display: flex; justify-content: space-between; align-items: center; gap: calc(16 * var(--u));
+    padding-top: calc(12 * var(--u)); border-top: 1px dotted rgba(35, 35, 35, 0.55);
+    font-family: var(--mono); font-size: calc(12 * var(--u)); letter-spacing: 0.08em; text-transform: uppercase; color: rgba(35, 35, 35, 0.6);
+}
+.feat__hint { display: inline-flex; align-items: center; gap: calc(6 * var(--u)); }
+.feat__hint .i-arrow { width: calc(14 * var(--u)); height: calc(14 * var(--u)); }
+.feat__head {
+    display: grid; grid-template-columns: auto auto auto auto 1fr auto; align-items: baseline; column-gap: calc(14 * var(--u));
+    margin-top: calc(22 * var(--u)); margin-bottom: calc(22 * var(--u)); color: var(--ink);
+}
+.feat__dot { width: calc(10 * var(--u)); height: calc(10 * var(--u)); background: var(--feat); align-self: center; }
+.feat__title { margin: 0; font-size: calc(28 * var(--u)); font-weight: 600; line-height: 1.1; letter-spacing: -0.02em; text-transform: uppercase; white-space: nowrap; }
+.feat__title a { color: inherit; text-decoration: none; }
+.feat__title a:hover { text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: 2px; }
+.feat__num { font-family: var(--mono); font-size: calc(12 * var(--u)); opacity: 0.7; align-self: start; }
+.feat__tag {
+    padding: calc(3 * var(--u)) calc(8 * var(--u)); background: var(--feat); color: var(--ink);
+    font-family: var(--mono); font-size: calc(12 * var(--u)); letter-spacing: 0.06em; text-transform: uppercase; white-space: nowrap;
+}
+.feat__desc { margin: 0; font-size: calc(16 * var(--u)); min-width: 0; }
+.feat__role { font-family: var(--mono); font-size: calc(12 * var(--u)); letter-spacing: 0.06em; text-transform: uppercase; opacity: 0.7; text-align: right; }
+
+/* the strip scrolls sideways on its own; the page keeps scrolling up and down */
+.feat__strip {
+    overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain;
+    scrollbar-width: thin; scrollbar-color: rgba(35, 35, 35, 0.35) transparent;
+    -webkit-overflow-scrolling: touch; outline: none;
+}
+.feat__strip:focus-visible { box-shadow: inset 0 0 0 2px var(--blue); }
+.feat__strip::-webkit-scrollbar { height: 6px; }
+.feat__strip::-webkit-scrollbar-thumb { background: rgba(35, 35, 35, 0.35); }
+.feat__strip.is-grabbing { user-select: none; }
+.feat__strip.is-grabbing a { pointer-events: none; }
+.feat__track {
+    display: flex; align-items: stretch; gap: calc(4 * var(--u)); width: max-content;
+    height: calc(480 * var(--u)); padding: 0 calc(var(--gx) + 40 * var(--u)) calc(14 * var(--u));
+}
+.feat__panel { flex: none; height: 100%; margin: 0; padding: calc(8 * var(--u)); border: 1px dotted rgba(35, 35, 35, 0.55); background: #fff; }
+.feat__panel img { display: block; height: 100%; width: auto; max-width: none; -webkit-user-drag: none; }
+.feat__meta {
+    flex: none; display: flex; flex-direction: column; gap: calc(16 * var(--u)); width: calc(230 * var(--u)); height: 100%; padding: calc(4 * var(--u)) calc(20 * var(--u)) calc(4 * var(--u)) calc(16 * var(--u)); color: var(--ink);
+}
+.feat__meta-title { margin: 0; font-family: var(--serif); font-size: calc(26 * var(--u)); font-style: italic; font-weight: 400; letter-spacing: -0.01em; }
+.feat__meta-text { margin: 0; font-family: var(--mono); font-size: calc(11.5 * var(--u)); line-height: 1.55; letter-spacing: 0.02em; text-transform: uppercase; }
+.feat__more { margin-top: auto; display: inline-flex; align-items: center; gap: calc(6 * var(--u)); color: var(--ink); font-size: calc(16 * var(--u)); text-decoration: none; }
+.feat__more:hover { text-decoration: underline; text-underline-offset: 4px; }
+.feat__more .i-arrow { width: calc(18 * var(--u)); height: calc(18 * var(--u)); }
 
 /* ---------- Statement (Figma y 3295–3995) ------------------------------ */
 
@@ -479,7 +535,27 @@ html.is-dragging, html.is-dragging * { -webkit-user-select: none; user-select: n
     .home .about__swatch { order: 6; align-self: flex-end; width: 56vw; height: 56vw; margin-top: -12px; }
 
     /* work */
-    .home .work { padding: 48px var(--m) 64px; }
+    .home .work { padding: 48px 0 64px; }
+    .home .work > .work__title, .home .work > .work__aside, .home .work > .work__idx { margin-left: var(--m); margin-right: var(--m); }
+    .home .feats { margin-top: 0; gap: 56px; }
+    .home .feat__label, .home .feat__head { margin-left: var(--m); margin-right: var(--m); }
+    .home .feat__label { font-size: 11px; padding-top: 10px; }
+    .home .feat__hint { gap: 4px; }
+    .home .feat__hint .i-arrow { width: 12px; height: 12px; }
+    .home .feat__head { grid-template-columns: auto auto 1fr; row-gap: 8px; column-gap: 10px; margin: 16px var(--m); }
+    .home .feat__dot { width: 10px; height: 10px; }
+    .home .feat__title { font-size: 24px; }
+    .home .feat__num { font-size: 11px; }
+    .home .feat__tag { grid-column: 1 / -1; justify-self: start; font-size: 11px; padding: 3px 8px; }
+    .home .feat__desc { grid-column: 1 / -1; font-size: 15px; }
+    .home .feat__role { grid-column: 1 / -1; text-align: left; font-size: 11px; }
+    .home .feat__track { height: 300px; gap: 4px; padding: 0 var(--m) 12px; }
+    .home .feat__panel { padding: 6px; }
+    .home .feat__meta { width: 200px; gap: 12px; padding: 2px 14px 2px 12px; }
+    .home .feat__meta-title { font-size: 22px; }
+    .home .feat__meta-text { font-size: 10.5px; }
+    .home .feat__more { font-size: 15px; }
+    .home .feat__more .i-arrow { width: 16px; height: 16px; }
     .home .work > * { position: static; }
     .home .work__title { width: auto; font-size: 12.4vw; }
     .home .work__aside { width: auto; margin-top: 20px; font-size: 16px; }
