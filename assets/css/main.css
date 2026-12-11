@@ -95,12 +95,8 @@ html.has-anim-cursor :is(a, button, label, summary, [role="button"]) * { cursor:
     0% { left: -60%; opacity: 1; } 100% { left: 130%; opacity: 1; }
 }
 
-/* Over anything draggable: the grab hand appears (grabbing while held) and a
-   "DRAG" speech bubble pops out beside the cursor, set like the site's buttons. */
-html.has-anim-cursor.can-drag .js-drag,
-html.has-anim-cursor.can-drag .js-drag * { cursor: grab !important; }
-html.has-anim-cursor.is-dragging,
-html.has-anim-cursor.is-dragging * { cursor: grabbing !important; }
+/* Over anything draggable a "DRAG" speech bubble pops out beside the cursor
+   (once), set like the site's buttons. No hand cursor: the black square stays. */
 .anim-cursor__bubble {
     position: absolute; left: 22px; bottom: 20px;
     padding: 7px 11px 6px;
