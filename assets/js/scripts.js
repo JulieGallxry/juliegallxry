@@ -179,9 +179,12 @@
         var palette = ['var(--yellow)', 'var(--green)', 'var(--pink)', 'var(--orange)', 'var(--coral)', 'var(--chip)', 'var(--chip-in)', 'var(--blue)'];
         // The JULIE GALLXRY wordmarks only use the colours on the first screen:
         // the yellow box, green square, pink + mint square and orange button.
-        var heroPalette = ['var(--yellow)', 'var(--green)', 'var(--chip)', 'var(--chip-in)', 'var(--orange)'];
+        // JULIE GALLXRY wordmark: letters flash only yellow or black.
+        // (In the dark footer black wouldn't show, so the footer wordmark flashes yellow only.)
+        var heroPalette = ['var(--yellow)', '#111111'];
+        var footerPalette = ['var(--yellow)'];
         Array.prototype.forEach.call(document.querySelectorAll('.js-letters'), function (el) {
-            var colours = el.matches('.hero__wordmark, .footer__wordmark') ? heroPalette : palette;
+            var colours = el.matches('.hero__wordmark') ? heroPalette : el.matches('.footer__wordmark') ? footerPalette : palette;
             var text = el.textContent;
             if (!el.getAttribute('aria-hidden')) el.setAttribute('aria-label', text.trim());
             el.textContent = '';
