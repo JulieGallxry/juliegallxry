@@ -49,7 +49,7 @@
 
         function place() {
             queued = false;
-            cur.style.transform = 'translate3d(' + x + 'px,' + y + 'px,0)';
+            cur.style.translate = x + 'px ' + y + 'px';
         }
         function drop(px, py) {
             var d = document.createElement('span');
@@ -74,7 +74,9 @@
             cur.classList.toggle('is-inverted', !!(el && el.closest('.footer')));
         }
 
-        document.addEventListener('mousemove', function (e) {
+        // pointer events (not mouse events) so the cursor keeps tracking while a piece is dragged
+        document.addEventListener('pointermove', function (e) {
+            if (e.pointerType && e.pointerType !== 'mouse' && e.pointerType !== 'pen') return;
             x = e.clientX; y = e.clientY;
             cur.classList.add('is-visible');
             update(e.target);
@@ -89,10 +91,10 @@
                 dx = x - lastX; dy = y - lastY; dist = Math.sqrt(dx * dx + dy * dy);
             }
         });
-        document.addEventListener('mousedown', function (e) {
+        document.addEventListener('pointerdown', function (e) {
             if (e.button === 0) cur.classList.add('is-click');
         });
-        document.addEventListener('mouseup', function () {
+        document.addEventListener('pointerup', function () {
             setTimeout(function () { cur.classList.remove('is-click'); }, 120);
         });
         function hide() { cur.classList.remove('is-visible'); lastX = lastY = null; }
