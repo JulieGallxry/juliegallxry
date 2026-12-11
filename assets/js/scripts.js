@@ -179,44 +179,8 @@
         var palette = ['var(--yellow)', 'var(--green)', 'var(--pink)', 'var(--orange)', 'var(--coral)', 'var(--chip)', 'var(--chip-in)', 'var(--blue)'];
         // The JULIE GALLXRY wordmarks only use the colours on the first screen:
         // the yellow box, green square, pink + mint square and orange button.
-        // JULIE GALLXRY wordmark: letters flash only yellow or black.
-        // (In the dark footer black wouldn't show, so the footer wordmark flashes yellow only.)
-        var heroPalette = ['var(--yellow)', '#111111'];
-        var footerPalette = ['var(--yellow)'];
-        // Terminal-style scramble for the JULIE GALLXRY wordmarks: a hovered letter
-        // cycles through random characters before landing back on itself.
-        var scrambles = !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-        var GLYPHS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#%&*+=/<>_?!';
-        function scramble(l, duration) {
-            if (l._scrambling || !l._orig) {
-                if (!l._orig) l._orig = l.textContent;
-                if (l._scrambling) return;
-            }
-            var orig = l._orig;
-            if (!orig.trim()) return;
-            l._scrambling = true;
-            // hold the letter's width so the name doesn't jiggle while characters change
-            var w = l.getBoundingClientRect().width;
-            l.style.display = 'inline-block';
-            l.style.width = w + 'px';
-            l.style.textAlign = 'center';
-            var start = performance.now(), last = 0;
-            (function tick(now) {
-                if (now - start >= duration) {
-                    l.textContent = orig;
-                    l.style.display = l.style.width = l.style.textAlign = '';
-                    l._scrambling = false;
-                    return;
-                }
-                if (now - last > 45) {                       // new character about every 45ms
-                    l.textContent = GLYPHS[Math.floor(Math.random() * GLYPHS.length)];
-                    last = now;
-                }
-                requestAnimationFrame(tick);
-            })(start);
-        }
         Array.prototype.forEach.call(document.querySelectorAll('.js-letters'), function (el) {
-            var colours = el.matches('.hero__wordmark') ? heroPalette : el.matches('.footer__wordmark') ? footerPalette : palette;
+            var colours = palette;
             var text = el.textContent;
             if (!el.getAttribute('aria-hidden')) el.setAttribute('aria-label', text.trim());
             el.textContent = '';
@@ -241,16 +205,7 @@
                 if (l.style.color === c) c = colours[(colours.indexOf(c) + 1) % colours.length];
                 l.style.color = c;
                 clearTimeout(l._t);
-                l._t = setTimeout(function () { l.style.color = ''; }, 700);
-                if (scrambles && el.matches('.hero__wordmark, .footer__wordmark')) {
-                    // terminal-style: this letter and its neighbours flicker, then settle
-                    var all = el.querySelectorAll('.ltr');
-                    var i = Array.prototype.indexOf.call(all, l);
-                    [0, -1, 1, -2, 2].forEach(function (off, k) {
-                        var n = all[i + off];
-                        if (n) scramble(n, 260 + k * 70);
-                    });
-                }
+                l._t = setTimeout(function () { l.style.color = ''; }, 1100);
             });
         });
     }
