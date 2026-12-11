@@ -9,12 +9,10 @@
             var open = bar.classList.toggle('is-open');
             toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
         });
-        bar.querySelectorAll('.topbar__nav a').forEach(function (a) {
-            a.addEventListener('click', function () {
-                bar.classList.remove('is-open');
-                toggle.setAttribute('aria-expanded', 'false');
-            });
-        });
+        var close = function () { bar.classList.remove('is-open'); toggle.setAttribute('aria-expanded', 'false'); };
+        bar.querySelectorAll('.topbar__nav a').forEach(function (a) { a.addEventListener('click', close); });
+        document.addEventListener('click', function (e) { if (bar.classList.contains('is-open') && !bar.contains(e.target)) close(); });
+        document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
     }
 
     // Cursor: black square with a trail of coloured squares -------------------
