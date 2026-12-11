@@ -29,6 +29,18 @@
     // Colours come from this site's palette. Touch screens are untouched.
     var root = document.documentElement;
     var LINKS = 'a, button, label, summary, [role="button"]';
+
+    // The DRAG bubble is a hint: it shows on the first hover over a movable
+    // piece only, and never again once they've dragged something
+    // (remembered in their browser, so returning visitors aren't nagged).
+    var BUBBLE_LIMIT = 1;            // show it on the very first hover only
+    var bubbleShows = 0;
+    var dragLearned = false;
+    try { dragLearned = localStorage.getItem('jg-drag-learned') === '1'; } catch (err) {}
+    function learnDrag() {
+        dragLearned = true;
+        try { localStorage.setItem('jg-drag-learned', '1'); } catch (err) {}
+    }
     var finePointer = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
     var calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -77,7 +89,12 @@
             var el = target && target.closest ? target : null;
             cur.classList.toggle('is-inverted', !!(el && el.closest('.footer')));
             var canDrag = root.classList.contains('can-drag') && !!(el && el.closest('.js-drag')) && !(el && el.closest(LINKS));
-            cur.classList.toggle('is-over-drag', canDrag && !root.classList.contains('is-dragging'));
+            var showBubble = canDrag && !root.classList.contains('is-dragging') && !dragLearned;
+            if (showBubble && !cur.classList.contains('is-over-drag')) {
+                if (bubbleShows >= BUBBLE_LIMIT) showBubble = false;
+                else bubbleShows++;
+            }
+            cur.classList.toggle('is-over-drag', showBubble);
         }
 
         // pointer events (not mouse events) so the cursor keeps tracking while a piece is dragged
@@ -118,6 +135,8 @@
     if (pieces.length && isDesktop) {
         root.classList.add('can-drag');
         var topZ = 10;
+        var nudged = false;
+        var calmNudge = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         Array.prototype.forEach.call(pieces, function (el) {
             el.addEventListener('pointerdown', function (e) {
                 if (e.button !== 0 || !root.classList.contains('can-drag')) return;
@@ -144,7 +163,20 @@
                     root.classList.remove('is-dragging');
                     if (typeof cur !== 'undefined') {
                         setTimeout(function () { cur.classList.remove('is-click'); }, 150);
-                        cur.classList.add('is-over-drag');
+                    }
+                    // only count it as a real drag if the piece actually moved
+                    var now = getShift(el);
+                    if (Math.abs(now[0] - base[0]) + Math.abs(now[1] - base[1]) > 12) {
+                        if (typeof learnDrag === 'function') learnDrag();
+                        // 1. after the first drag, nudge visitors toward the work
+                        if (!nudged && el.closest('.hero')) {
+                            nudged = true;
+                            var btn = document.querySelector('.hero__btn');
+                            if (btn && !calmNudge) setTimeout(function () {
+                                btn.classList.remove('is-nudge'); void btn.offsetWidth; btn.classList.add('is-nudge');
+                                setTimeout(function () { btn.classList.remove('is-nudge'); }, 1400);
+                            }, 300);
+                        }
                     }
                 }
                 el.addEventListener('pointermove', move);
