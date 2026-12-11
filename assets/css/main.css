@@ -139,7 +139,11 @@ html.has-anim-cursor, html.has-anim-cursor * { cursor: none !important; }
    - .js-letters headlines flash palette colours letter by letter on hover. */
 
 html.can-drag .js-drag { -webkit-user-select: none; user-select: none; touch-action: none; }
-html.can-drag .js-drag.is-dragging { transition: none; }
+/* Pieces start exactly where they are in Figma. On hover they grow very slightly
+   so visitors can tell they can be picked up; they stay that size while dragged. */
+html.can-drag .js-drag { transition: scale 0.25s ease; }
+html.can-drag .js-drag:hover,
+html.can-drag .js-drag.is-dragging { scale: 1.03; }
 .hero__btn, .about__btn, .statement__btn, .work__aside .btn, .card { z-index: 1000; }
 .cards { pointer-events: none; }          /* the card layer covers the section; only the cards themselves catch the mouse */
 .card { pointer-events: auto; }
@@ -147,7 +151,7 @@ html.can-drag .js-drag.is-dragging { transition: none; }
 .js-shuffle.is-shuffling { transition: translate 1.1s cubic-bezier(0.22, 1, 0.36, 1); }
 .ltr { transition: color 0.45s ease; }
 .ltr-word { white-space: nowrap; }
-@media (prefers-reduced-motion: reduce) { .js-shuffle.is-shuffling, .ltr { transition: none; } }               /* buttons always stay on top and in place */
+@media (prefers-reduced-motion: reduce) { .js-shuffle.is-shuffling, .ltr, html.can-drag .js-drag { transition: none; } }               /* buttons always stay on top and in place */
 html.is-dragging, html.is-dragging * { -webkit-user-select: none; user-select: none; }
 
 /* ---------- Shared ---------------------------------------------------- */

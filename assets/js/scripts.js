@@ -158,7 +158,11 @@
     // Letters change colour on hover -------------------------------------------
     if (document.body.classList.contains('letter-colors') && window.matchMedia && window.matchMedia('(hover: hover)').matches) {
         var palette = ['var(--yellow)', 'var(--green)', 'var(--pink)', 'var(--orange)', 'var(--coral)', 'var(--chip)', 'var(--chip-in)', 'var(--blue)'];
+        // The JULIE GALLXRY wordmarks only use the colours on the first screen:
+        // the yellow box, green square, pink + mint square and orange button.
+        var heroPalette = ['var(--yellow)', 'var(--green)', 'var(--chip)', 'var(--chip-in)', 'var(--orange)'];
         Array.prototype.forEach.call(document.querySelectorAll('.js-letters'), function (el) {
+            var colours = el.matches('.hero__wordmark, .footer__wordmark') ? heroPalette : palette;
             var text = el.textContent;
             if (!el.getAttribute('aria-hidden')) el.setAttribute('aria-label', text.trim());
             el.textContent = '';
@@ -179,8 +183,8 @@
             el.addEventListener('mouseover', function (e) {
                 var l = e.target.closest && e.target.closest('.ltr');
                 if (!l || root.classList.contains('is-dragging')) return;
-                var c = palette[Math.floor(Math.random() * palette.length)];
-                if (l.style.color === c) c = palette[(palette.indexOf(c) + 1) % palette.length];
+                var c = colours[Math.floor(Math.random() * colours.length)];
+                if (l.style.color === c) c = colours[(colours.indexOf(c) + 1) % colours.length];
                 l.style.color = c;
                 clearTimeout(l._t);
                 l._t = setTimeout(function () { l.style.color = ''; }, 700);
