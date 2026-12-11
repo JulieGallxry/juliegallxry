@@ -210,4 +210,27 @@
             });
         });
     }
+
+    // Yellow box slideshow --------------------------------------------------------
+    // Cross-fades through the images inside the yellow box. Visitors who prefer
+    // reduced motion just see the first image.
+    Array.prototype.forEach.call(document.querySelectorAll('[data-slideshow]'), function (box) {
+        var slides = box.querySelectorAll('.hero__img');
+        if (!slides.length) return;
+        var current = 0;
+        Array.prototype.forEach.call(slides, function (img, i) { img.classList.toggle('is-active', i === 0); });
+        if (slides.length < 2) return;
+        if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        var seconds = parseFloat(box.getAttribute('data-speed')) || 2.5;
+        seconds = Math.min(Math.max(seconds, 0.8), 20);
+        setInterval(function () {
+            if (document.hidden) return;
+            var next = (current + 1) % slides.length;
+            var img = slides[next];
+            if (img.loading === 'lazy') img.loading = 'eager';      // make sure it has loaded
+            slides[current].classList.remove('is-active');
+            img.classList.add('is-active');
+            current = next;
+        }, seconds * 1000);
+    });
 })();
