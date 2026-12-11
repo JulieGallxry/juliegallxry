@@ -18,10 +18,15 @@
     }
 
     // Cursor: black square with a trail of coloured squares -------------------
-    // Modelled on adamho.com: the cursor is a small black square, and as it
-    // moves it drops little squares of random size and colour that disappear
-    // from the oldest end. Colours come from this site's palette.
-    // Only on devices with a real mouse/trackpad; touch screens are untouched.
+    // Matched to adamho.com (measured in the browser):
+    //  - a 10px square, black at 80% opacity, that follows the mouse with a
+    //    tiny 0.05s glide;
+    //  - every mouse movement drops one square, 3-8px, at 80% opacity, in a
+    //    random palette colour. Each square stays put on the page (it scrolls
+    //    with the content) and vanishes 1.2s later;
+    //  - over links and buttons the normal pointing hand appears as well;
+    //  - nothing changes on click.
+    // Colours come from this site's palette. Touch screens are untouched.
     var root = document.documentElement;
     var LINKS = 'a, button, label, summary, [role="button"]';
     var finePointer = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
@@ -41,36 +46,33 @@
         var css = getComputedStyle(root);
         var TRAIL_COLOURS = ['--yellow', '--green', '--pink', '--orange', '--coral', '--chip', '--chip-in', '--blue']
             .map(function (v) { return css.getPropertyValue(v).trim(); }).filter(Boolean);
-        var SPACING = 18;      // px travelled between dropped squares
-        var MAX_DOTS = 18;     // longest the trail gets
-        var LIFE = 900;        // ms before a square disappears
+        var LIFE = 1200;       // ms each square stays (same as adamho.com)
+        var MAX_DOTS = 150;    // safety cap
         var dots = [];
-        var x = -100, y = -100, lastX = null, lastY = null, queued = false;
+        var x = -100, y = -100, queued = false;
 
         function place() {
             queued = false;
             cur.style.translate = x + 'px ' + y + 'px';
         }
-        function drop(px, py) {
+        function drop(pageX, pageY) {
             var d = document.createElement('span');
-            var size = 3 + Math.round(Math.random() * 5);              // 3–8px, like the reference
-            var c = TRAIL_COLOURS[Math.floor(Math.random() * TRAIL_COLOURS.length)];
+            var size = 3 + Math.random() * 5;                           // 3-8px
             d.className = 'cursor-trail__dot';
-            d.style.width = d.style.height = size + 'px';
-            d.style.background = c;
-            if (Math.random() < 0.45) d.style.opacity = '0.35';          // some squares pale, some strong
-            d.style.transform = 'translate3d(' + Math.round(px - size / 2) + 'px,' + Math.round(py - size / 2) + 'px,0)';
+            d.style.width = d.style.height = size.toFixed(2) + 'px';
+            d.style.background = TRAIL_COLOURS[Math.floor(Math.random() * TRAIL_COLOURS.length)];
+            d.style.translate = (pageX - size / 2).toFixed(1) + 'px ' + (pageY - size / 2).toFixed(1) + 'px';
             trailLayer.appendChild(d);
             dots.push(d);
             if (dots.length > MAX_DOTS) dots.shift().remove();
             setTimeout(function () {
                 var i = dots.indexOf(d);
-                if (i !== -1) { dots.splice(i, 1); d.remove(); }
+                if (i !== -1) dots.splice(i, 1);
+                d.remove();
             }, LIFE);
         }
         function update(target) {
             var el = target && target.closest ? target : null;
-            cur.classList.toggle('is-hover', !!(el && el.closest(LINKS + ', .js-drag')));
             cur.classList.toggle('is-inverted', !!(el && el.closest('.footer')));
         }
 
@@ -81,27 +83,12 @@
             cur.classList.add('is-visible');
             update(e.target);
             if (!queued) { queued = true; requestAnimationFrame(place); }
-            if (calm) return;
-            if (lastX === null) { lastX = x; lastY = y; return; }
-            var dx = x - lastX, dy = y - lastY, dist = Math.sqrt(dx * dx + dy * dy);
-            // drop squares evenly along the path, behind the cursor
-            while (dist >= SPACING) {
-                lastX += dx / dist * SPACING; lastY += dy / dist * SPACING;
-                drop(lastX, lastY);
-                dx = x - lastX; dy = y - lastY; dist = Math.sqrt(dx * dx + dy * dy);
-            }
+            if (!calm) drop(e.pageX, e.pageY);                          // one square per movement
         });
-        document.addEventListener('pointerdown', function (e) {
-            if (e.button === 0) cur.classList.add('is-click');
-        });
-        document.addEventListener('pointerup', function () {
-            setTimeout(function () { cur.classList.remove('is-click'); }, 120);
-        });
-        function hide() { cur.classList.remove('is-visible'); lastX = lastY = null; }
+        function hide() { cur.classList.remove('is-visible'); }
         document.documentElement.addEventListener('mouseleave', hide);
         window.addEventListener('blur', hide);
         window.addEventListener('scroll', function () { update(document.elementFromPoint(x, y)); }, { passive: true });
-        window.addEventListener('pageshow', function () { cur.classList.remove('is-click'); });
     }
 
     // Movable pieces (drag & drop, all over the homepage) --------------------
