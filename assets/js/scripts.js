@@ -36,6 +36,8 @@
         var cur = document.createElement('div');
         cur.className = 'anim-cursor';
         cur.setAttribute('aria-hidden', 'true');
+        // speech bubble shown next to the cursor over anything that can be dragged
+        cur.innerHTML = '<span class="anim-cursor__bubble">Drag</span>';
         document.body.appendChild(cur);
         var trailLayer = document.createElement('div');
         trailLayer.className = 'cursor-trail';
@@ -74,6 +76,8 @@
         function update(target) {
             var el = target && target.closest ? target : null;
             cur.classList.toggle('is-inverted', !!(el && el.closest('.footer')));
+            var canDrag = root.classList.contains('can-drag') && !!(el && el.closest('.js-drag')) && !(el && el.closest(LINKS));
+            cur.classList.toggle('is-over-drag', canDrag && !root.classList.contains('is-dragging'));
         }
 
         // pointer events (not mouse events) so the cursor keeps tracking while a piece is dragged
@@ -124,7 +128,7 @@
                 el.classList.add('is-dragging');
                 el.style.zIndex = ++topZ;
                 root.classList.add('is-dragging');
-                if (typeof cur !== 'undefined') cur.classList.add('is-click');
+                if (typeof cur !== 'undefined') { cur.classList.add('is-click'); cur.classList.remove('is-over-drag'); }
                 // measure once at the start of the drag
                 var h = areaOf(el).getBoundingClientRect(), r0 = el.getBoundingClientRect();
                 var move = function (ev) {
@@ -138,7 +142,10 @@
                     el.removeEventListener('pointercancel', end);
                     el.classList.remove('is-dragging');
                     root.classList.remove('is-dragging');
-                    if (typeof cur !== 'undefined') setTimeout(function () { cur.classList.remove('is-click'); }, 150);
+                    if (typeof cur !== 'undefined') {
+                        setTimeout(function () { cur.classList.remove('is-click'); }, 150);
+                        cur.classList.add('is-over-drag');
+                    }
                 }
                 el.addEventListener('pointermove', move);
                 el.addEventListener('pointerup', end);

@@ -78,6 +78,29 @@ html.has-anim-cursor :is(a, button, label, summary, [role="button"]) * { cursor:
 }
 .anim-cursor.is-visible { opacity: 1; }
 .anim-cursor.is-inverted { background: rgba(255, 255, 255, 0.85); }   /* stays visible on the dark footer */
+/* Over anything draggable: the grab hand appears (grabbing while held) and a
+   "DRAG" speech bubble pops out beside the cursor, set like the site's buttons. */
+html.has-anim-cursor.can-drag .js-drag,
+html.has-anim-cursor.can-drag .js-drag * { cursor: grab !important; }
+html.has-anim-cursor.is-dragging,
+html.has-anim-cursor.is-dragging * { cursor: grabbing !important; }
+.anim-cursor__bubble {
+    position: absolute; left: 22px; bottom: 20px;
+    padding: 7px 11px 6px;
+    background: var(--ink); color: #fafafa;
+    font: 400 13px/1 var(--font); letter-spacing: 0.02em; text-transform: uppercase; white-space: nowrap;
+    opacity: 0; scale: 0.6; transform-origin: 0 100%;
+    transition: opacity 0.15s ease, scale 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+    pointer-events: none;
+}
+.anim-cursor__bubble::after {                 /* the bubble's tail, pointing at the cursor */
+    content: ""; position: absolute; left: 0; bottom: -7px;
+    border-style: solid; border-width: 7px 8px 0 0; border-color: var(--ink) transparent transparent transparent;
+}
+.anim-cursor.is-over-drag .anim-cursor__bubble { opacity: 1; scale: 1; }
+.anim-cursor.is-inverted .anim-cursor__bubble { background: #fafafa; color: var(--ink); }
+.anim-cursor.is-inverted .anim-cursor__bubble::after { border-top-color: #fafafa; }
+@media (prefers-reduced-motion: reduce) { .anim-cursor__bubble { transition: opacity 0.15s ease; scale: 1; } }
 .cursor-trail { position: absolute; left: 0; top: 0; width: 0; height: 0; z-index: 2147483646; pointer-events: none; }
 .cursor-trail__dot { position: absolute; left: 0; top: 0; display: block; opacity: 0.8; pointer-events: none; }
 
