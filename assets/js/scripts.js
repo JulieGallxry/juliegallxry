@@ -233,4 +233,17 @@
             current = next;
         }, seconds * 1000);
     });
+
+    // Yellow box video ---------------------------------------------------------
+    // Always silent. Visitors who prefer reduced motion see the still frame.
+    Array.prototype.forEach.call(document.querySelectorAll('.hero__video'), function (v) {
+        v.muted = true; v.defaultMuted = true; v.volume = 0;
+        if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            v.removeAttribute('autoplay'); v.pause();
+            return;
+        }
+        var play = function () { var p = v.play(); if (p && p.catch) p.catch(function () {}); };
+        play();
+        document.addEventListener('visibilitychange', function () { if (!document.hidden) play(); });
+    });
 })();

@@ -180,6 +180,7 @@ html.is-dragging, html.is-dragging * { -webkit-user-select: none; user-select: n
 .hero__img { opacity: 0; transition: opacity 0.6s ease; }          /* slideshow: one image shows at a time */
 .hero__img.is-active { opacity: 1; }
 @media (prefers-reduced-motion: reduce) { .hero__img { transition: none; } }
+.hero__video { display: block; pointer-events: none; background: #d9d9d9; }   /* silent loop; clicks pass through so the box can still be dragged */
 .hero__caption {
     position: absolute; left: calc(var(--gx) + 875 * var(--u)); top: calc(614 * var(--u)); width: calc(356 * var(--u));
     color: var(--blue); font-size: calc(16 * var(--u)); letter-spacing: 0.39em; text-transform: uppercase; white-space: nowrap;
