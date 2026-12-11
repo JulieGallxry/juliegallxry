@@ -261,7 +261,7 @@ html.is-dragging, html.is-dragging * { -webkit-user-select: none; user-select: n
 
 /* ---------- Work (Figma y 1800–3295) ----------------------------------- */
 
-.work { height: auto; padding: calc(100 * var(--u)) 0 calc(140 * var(--u)); background: #fff; color: var(--ink); border-top: 1px dotted rgba(35, 35, 35, 0.5); border-bottom: 1px dotted rgba(35, 35, 35, 0.5); }
+.work { height: auto; padding: calc(72 * var(--u)) 0 calc(120 * var(--u)); background: var(--paper); color: var(--ink); border-top: 1px solid var(--rule); }
 .work__title {
     position: absolute; left: calc(var(--gx) + 40 * var(--u)); top: calc(80 * var(--u)); width: calc(720 * var(--u));
     color: var(--ink); font-size: calc(100 * var(--u)); font-weight: 600; line-height: 1.1; letter-spacing: -0.025em; text-transform: uppercase;
@@ -346,7 +346,7 @@ html.is-dragging, html.is-dragging * { -webkit-user-select: none; user-select: n
     display: flex; align-items: stretch; gap: calc(4 * var(--u)); width: max-content;
     height: calc(480 * var(--u)); padding: 0 calc(var(--gx) + 40 * var(--u)) calc(14 * var(--u));
 }
-.feat__panel { flex: none; height: 100%; margin: 0; padding: calc(8 * var(--u)); border: 1px dotted rgba(35, 35, 35, 0.55); background: #fff; }
+.feat__panel { flex: none; height: 100%; margin: 0; padding: calc(8 * var(--u)); border: 1px dotted rgba(35, 35, 35, 0.55); background: transparent; }
 .feat__panel img { display: block; height: 100%; width: auto; max-width: none; -webkit-user-drag: none; }
 .feat__meta {
     flex: none; display: flex; flex-direction: column; gap: calc(16 * var(--u)); width: calc(230 * var(--u)); height: 100%; padding: calc(4 * var(--u)) calc(20 * var(--u)) calc(4 * var(--u)) calc(16 * var(--u)); color: var(--ink);
