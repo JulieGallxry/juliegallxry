@@ -55,81 +55,29 @@ ul { list-style: none; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
 
 
-/* ---------- Cursor (24 x 24, designs from Figma) ------------------------------
-   Default: striped square ("Cursor2").
-   Hovering a link or button: checkerboard ("Cursor4").
-   Clicking a link or button: white circle ("Cursor3"), held briefly by scripts.js.
-   Over the dark footer each one is inverted so it stays visible. */
+/* ---------- Cursor: black square with a coloured trail (after adamho.com) -----
+   scripts.js hides the normal pointer and draws a 10px black square that leaves
+   a trail of small squares in the site palette. If scripts don't run, this plain
+   black-square cursor is used instead (white over the dark footer). */
 
-html, html * {
-    cursor: url("../images/cursor@1x.png") 12 12, auto;
-    cursor: -webkit-image-set(url("../images/cursor@1x.png") 1x, url("../images/cursor@2x.png") 2x, url("../images/cursor@3x.png") 3x) 12 12, auto;
-    cursor: image-set(url("../images/cursor@1x.png") 1x, url("../images/cursor@2x.png") 2x, url("../images/cursor@3x.png") 3x) 12 12, auto;
-}
-.footer, .footer * {
-    cursor: url("../images/cursor-invert@1x.png") 12 12, auto;
-    cursor: -webkit-image-set(url("../images/cursor-invert@1x.png") 1x, url("../images/cursor-invert@2x.png") 2x, url("../images/cursor-invert@3x.png") 3x) 12 12, auto;
-    cursor: image-set(url("../images/cursor-invert@1x.png") 1x, url("../images/cursor-invert@2x.png") 2x, url("../images/cursor-invert@3x.png") 3x) 12 12, auto;
-}
-a, a *, button, button *, label, summary, .js-drag, .js-drag * {
-    cursor: url("../images/cursor-hover@1x.png") 12 12, auto;
-    cursor: -webkit-image-set(url("../images/cursor-hover@1x.png") 1x, url("../images/cursor-hover@2x.png") 2x, url("../images/cursor-hover@3x.png") 3x) 12 12, auto;
-    cursor: image-set(url("../images/cursor-hover@1x.png") 1x, url("../images/cursor-hover@2x.png") 2x, url("../images/cursor-hover@3x.png") 3x) 12 12, auto;
-}
-.footer a, .footer a *, .footer button, .footer button * {
-    cursor: url("../images/cursor-hover-invert@1x.png") 12 12, auto;
-    cursor: -webkit-image-set(url("../images/cursor-hover-invert@1x.png") 1x, url("../images/cursor-hover-invert@2x.png") 2x, url("../images/cursor-hover-invert@3x.png") 3x) 12 12, auto;
-    cursor: image-set(url("../images/cursor-hover-invert@1x.png") 1x, url("../images/cursor-hover-invert@2x.png") 2x, url("../images/cursor-hover-invert@3x.png") 3x) 12 12, auto;
-}
-a:active, a:active *, button:active, button:active *,
-html.is-clicking, html.is-clicking *, html.is-dragging, html.is-dragging * {
-    cursor: url("../images/cursor-click@1x.png") 12 12, auto;
-    cursor: -webkit-image-set(url("../images/cursor-click@1x.png") 1x, url("../images/cursor-click@2x.png") 2x, url("../images/cursor-click@3x.png") 3x) 12 12, auto;
-    cursor: image-set(url("../images/cursor-click@1x.png") 1x, url("../images/cursor-click@2x.png") 2x, url("../images/cursor-click@3x.png") 3x) 12 12, auto;
-}
-.footer a:active, .footer a:active *,
-html.is-clicking .footer, html.is-clicking .footer * {
-    cursor: url("../images/cursor-click-invert@1x.png") 12 12, auto;
-    cursor: -webkit-image-set(url("../images/cursor-click-invert@1x.png") 1x, url("../images/cursor-click-invert@2x.png") 2x, url("../images/cursor-click-invert@3x.png") 3x) 12 12, auto;
-    cursor: image-set(url("../images/cursor-click-invert@1x.png") 1x, url("../images/cursor-click-invert@2x.png") 2x, url("../images/cursor-click-invert@3x.png") 3x) 12 12, auto;
-}
-
-/* ---------- Animated cursor (built by scripts.js) ---------------------------
-   On computers with a mouse, scripts.js hides the normal cursor and draws this
-   24 x 24 box instead, so the three designs can blend smoothly:
-   stripes -> checkerboard on hover -> circle on click. Inverted over the footer.
-   If scripts don't run, the image cursors above are used instead. */
+html, html * { cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10'%3E%3Crect width='10' height='10' fill='%23111'/%3E%3C/svg%3E") 5 5, auto; }
+.footer, .footer * { cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10'%3E%3Crect width='10' height='10' fill='%23fff'/%3E%3C/svg%3E") 5 5, auto; }
 
 html.has-anim-cursor, html.has-anim-cursor * { cursor: none !important; }
 .anim-cursor {
     position: fixed; left: 0; top: 0; z-index: 2147483647;
-    width: 24px; height: 24px; margin: -12px 0 0 -12px;
+    width: 10px; height: 10px; margin: -5px 0 0 -5px;
+    background: #111;
     pointer-events: none;
     opacity: 0;
-    transition: opacity 0.2s ease, filter 0.3s ease;
+    transition: opacity 0.2s ease, background-color 0.25s ease, scale 0.12s ease;
     will-change: transform;
 }
 .anim-cursor.is-visible { opacity: 1; }
-.anim-cursor.is-inverted { filter: invert(1); }
-.anim-cursor__layer {
-    position: absolute; inset: 0;
-    background-size: 24px 24px; background-repeat: no-repeat;
-    transition: opacity 0.28s ease, transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
-}
-.anim-cursor__layer--stripes { background-image: url("../images/cursor@3x.png"); background-image: -webkit-image-set(url("../images/cursor@1x.png") 1x, url("../images/cursor@2x.png") 2x, url("../images/cursor@3x.png") 3x); background-image: image-set(url("../images/cursor@1x.png") 1x, url("../images/cursor@2x.png") 2x, url("../images/cursor@3x.png") 3x); }
-.anim-cursor__layer--checker { background-image: url("../images/cursor-hover@3x.png"); background-image: -webkit-image-set(url("../images/cursor-hover@1x.png") 1x, url("../images/cursor-hover@2x.png") 2x, url("../images/cursor-hover@3x.png") 3x); background-image: image-set(url("../images/cursor-hover@1x.png") 1x, url("../images/cursor-hover@2x.png") 2x, url("../images/cursor-hover@3x.png") 3x); opacity: 0; transform: scale(0.4) rotate(-90deg); }
-.anim-cursor__layer--circle  { background-image: url("../images/cursor-click@3x.png"); background-image: -webkit-image-set(url("../images/cursor-click@1x.png") 1x, url("../images/cursor-click@2x.png") 2x, url("../images/cursor-click@3x.png") 3x); background-image: image-set(url("../images/cursor-click@1x.png") 1x, url("../images/cursor-click@2x.png") 2x, url("../images/cursor-click@3x.png") 3x); opacity: 0; transform: scale(0.3); }
-
-.anim-cursor.is-hover .anim-cursor__layer--stripes { opacity: 0; transform: scale(0.6); }
-.anim-cursor.is-hover .anim-cursor__layer--checker { opacity: 1; transform: none; }
-
-.anim-cursor.is-click .anim-cursor__layer--stripes,
-.anim-cursor.is-click .anim-cursor__layer--checker { opacity: 0; transform: scale(0.6); }
-.anim-cursor.is-click .anim-cursor__layer--circle { opacity: 1; transform: none; }
-
-@media (prefers-reduced-motion: reduce) {
-    .anim-cursor, .anim-cursor__layer { transition: none !important; }
-}
+.anim-cursor.is-inverted { background: #fff; }
+.anim-cursor.is-click { scale: 0.7; }
+.cursor-trail { position: fixed; inset: 0; z-index: 2147483646; pointer-events: none; overflow: hidden; }
+.cursor-trail__dot { position: absolute; left: 0; top: 0; display: block; }
 
 /* ---------- Motion (scripts.js) ---------------------------------------------
    On computers with a mouse:

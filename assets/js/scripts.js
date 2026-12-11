@@ -17,27 +17,56 @@
         });
     }
 
-    // Animated cursor ------------------------------------------------------
-    // Only on devices with a real mouse/trackpad. Everyone else keeps the
-    // image cursors set in style.css (or none at all on touch screens).
+    // Cursor: black square with a trail of coloured squares -------------------
+    // Modelled on adamho.com: the cursor is a small black square, and as it
+    // moves it drops little squares of random size and colour that disappear
+    // from the oldest end. Colours come from this site's palette.
+    // Only on devices with a real mouse/trackpad; touch screens are untouched.
     var root = document.documentElement;
     var LINKS = 'a, button, label, summary, [role="button"]';
     var finePointer = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+    var calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     if (finePointer) {
         var cur = document.createElement('div');
         cur.className = 'anim-cursor';
         cur.setAttribute('aria-hidden', 'true');
-        cur.innerHTML = '<span class="anim-cursor__layer anim-cursor__layer--stripes"></span>' +
-                        '<span class="anim-cursor__layer anim-cursor__layer--checker"></span>' +
-                        '<span class="anim-cursor__layer anim-cursor__layer--circle"></span>';
         document.body.appendChild(cur);
+        var trailLayer = document.createElement('div');
+        trailLayer.className = 'cursor-trail';
+        trailLayer.setAttribute('aria-hidden', 'true');
+        document.body.appendChild(trailLayer);
         root.classList.add('has-anim-cursor');
 
-        var x = -100, y = -100, queued = false, clickTimer;
+        var css = getComputedStyle(root);
+        var TRAIL_COLOURS = ['--yellow', '--green', '--pink', '--orange', '--coral', '--chip', '--chip-in', '--blue']
+            .map(function (v) { return css.getPropertyValue(v).trim(); }).filter(Boolean);
+        var SPACING = 18;      // px travelled between dropped squares
+        var MAX_DOTS = 18;     // longest the trail gets
+        var LIFE = 900;        // ms before a square disappears
+        var dots = [];
+        var x = -100, y = -100, lastX = null, lastY = null, queued = false;
+
         function place() {
             queued = false;
             cur.style.transform = 'translate3d(' + x + 'px,' + y + 'px,0)';
+        }
+        function drop(px, py) {
+            var d = document.createElement('span');
+            var size = 3 + Math.round(Math.random() * 5);              // 3–8px, like the reference
+            var c = TRAIL_COLOURS[Math.floor(Math.random() * TRAIL_COLOURS.length)];
+            d.className = 'cursor-trail__dot';
+            d.style.width = d.style.height = size + 'px';
+            d.style.background = c;
+            if (Math.random() < 0.45) d.style.opacity = '0.35';          // some squares pale, some strong
+            d.style.transform = 'translate3d(' + Math.round(px - size / 2) + 'px,' + Math.round(py - size / 2) + 'px,0)';
+            trailLayer.appendChild(d);
+            dots.push(d);
+            if (dots.length > MAX_DOTS) dots.shift().remove();
+            setTimeout(function () {
+                var i = dots.indexOf(d);
+                if (i !== -1) { dots.splice(i, 1); d.remove(); }
+            }, LIFE);
         }
         function update(target) {
             var el = target && target.closest ? target : null;
@@ -50,25 +79,26 @@
             cur.classList.add('is-visible');
             update(e.target);
             if (!queued) { queued = true; requestAnimationFrame(place); }
+            if (calm) return;
+            if (lastX === null) { lastX = x; lastY = y; return; }
+            var dx = x - lastX, dy = y - lastY, dist = Math.sqrt(dx * dx + dy * dy);
+            // drop squares evenly along the path, behind the cursor
+            while (dist >= SPACING) {
+                lastX += dx / dist * SPACING; lastY += dy / dist * SPACING;
+                drop(lastX, lastY);
+                dx = x - lastX; dy = y - lastY; dist = Math.sqrt(dx * dx + dy * dy);
+            }
         });
         document.addEventListener('mousedown', function (e) {
-            if (e.button !== 0) return;
-            if (!e.target.closest || !e.target.closest(LINKS)) return;
-            clearTimeout(clickTimer);
-            cur.classList.add('is-click');
+            if (e.button === 0) cur.classList.add('is-click');
         });
         document.addEventListener('mouseup', function () {
-            clearTimeout(clickTimer);
-            // keep the circle up long enough to be seen, then ease back
-            clickTimer = setTimeout(function () { cur.classList.remove('is-click'); }, 350);
+            setTimeout(function () { cur.classList.remove('is-click'); }, 120);
         });
-        document.addEventListener('mouseleave', function () { cur.classList.remove('is-visible'); });
-        document.documentElement.addEventListener('mouseleave', function () { cur.classList.remove('is-visible'); });
-        window.addEventListener('blur', function () { cur.classList.remove('is-visible'); });
-        // after scrolling, the element under the cursor changes without a mousemove
-        window.addEventListener('scroll', function () {
-            update(document.elementFromPoint(x, y));
-        }, { passive: true });
+        function hide() { cur.classList.remove('is-visible'); lastX = lastY = null; }
+        document.documentElement.addEventListener('mouseleave', hide);
+        window.addEventListener('blur', hide);
+        window.addEventListener('scroll', function () { update(document.elementFromPoint(x, y)); }, { passive: true });
         window.addEventListener('pageshow', function () { cur.classList.remove('is-click'); });
     }
 
