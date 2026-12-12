@@ -3,12 +3,24 @@
     <title>Julie Gallxry</title>
     <link href="https://juliegallxry.com/feed.xml" rel="self" />
     <link href="https://juliegallxry.com" />
-    <updated>2026-11-06T19:50:04-08:00</updated>
+    <updated>2026-12-12T07:23:03-08:00</updated>
     <author>
         <name>Julie</name>
     </author>
     <id>https://juliegallxry.com</id>
 
+    <entry>
+        <title>About</title>
+        <author>
+            <name>Julie</name>
+        </author>
+        <link href="https://juliegallxry.com/about/"/>
+        <id>https://juliegallxry.com/about/</id>
+
+        <updated>2026-12-12T07:23:03-08:00</updated>
+            <summary></summary>
+        <content></content>
+    </entry>
     <entry>
         <title>Drift &amp; Glow</title>
         <author>

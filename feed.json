@@ -10,6 +10,18 @@
     },
     "items": [
         {
+            "id": "https://juliegallxry.com/about/",
+            "url": "https://juliegallxry.com/about/",
+            "title": "About",
+            "author": {
+                "name": "Julie"
+            },
+            "tags": [
+            ],
+            "date_published": "2026-12-12T07:23:03-08:00",
+            "date_modified": "2026-12-12T07:23:03-08:00"
+        },
+        {
             "id": "https://juliegallxry.com/drift-and-glow/",
             "url": "https://juliegallxry.com/drift-and-glow/",
             "title": "Drift &amp; Glow",
