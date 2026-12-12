@@ -352,6 +352,21 @@ html.is-dragging, html.is-dragging * { -webkit-user-select: none; user-select: n
 .plist__item a:hover .plist__sq { background: var(--ink); }
 .intro__vlabel { writing-mode: vertical-rl; margin: calc(56 * var(--u)) 0 0 calc(26 * var(--u)); padding-left: calc(6 * var(--u)); border-left: 1px solid var(--rule); align-self: stretch; }
 
+/* ---------- Positioning (Adam Ho-style highlighted statement) ---------- */
+
+.pos { margin-bottom: calc(110 * var(--u)); }
+.pos__label { margin-bottom: calc(40 * var(--u)); }
+.pos__body {
+    --hl-blue: #8f95f2; --hl-pink: #f6cde4; --hl-green: #7bd46a; --hl-yellow: #fff36b; --hl-orange: #ffc27a; --hl-sky: #c9dcf2;
+    margin: 0 calc(var(--gx) + 40 * var(--u)); column-count: 2; column-gap: calc(48 * var(--u));
+    color: #a3a3a3; font-size: calc(38 * var(--u)); font-weight: 500; line-height: 1.22; letter-spacing: -0.01em;
+}
+.pos__text { margin: 0; padding-left: calc(40 * var(--u)); text-indent: calc(-40 * var(--u)); text-align: left; hyphens: none; }
+.pos__name { color: var(--ink); font-weight: 600; }
+.pos__body mark { padding: 0 calc(2 * var(--u)); background: var(--h); color: inherit; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.pos__body sub { margin-right: calc(2 * var(--u)); font-family: var(--f-thermal); font-size: calc(12 * var(--u)); font-weight: 400; vertical-align: baseline; color: #8a8a8a; }
+.pos__coda { margin: calc(18 * var(--u)) 0 0; padding-left: calc(120 * var(--u)); break-inside: avoid; }
+
 /* ---------- Featured work rows (Adam Ho-style scrolling strips) -------- */
 
 .feats { position: relative; display: flex; flex-direction: column; gap: calc(96 * var(--u)); }
@@ -598,6 +613,12 @@ html.is-dragging, html.is-dragging * { -webkit-user-select: none; user-select: n
     .home .work { padding: 48px 0 64px; }
     .home .work > .work__title, .home .work > .work__aside, .home .work > .work__idx { margin-left: var(--m); margin-right: var(--m); }
     .home .feats { margin-top: 0; gap: 56px; }
+    .home .pos { margin-bottom: 64px; }
+    .home .pos__label { margin-bottom: 24px; }
+    .home .pos__body { margin: 0 var(--m); column-count: 1; font-size: 23px; line-height: 1.25; }
+    .home .pos__text { padding-left: 24px; text-indent: -24px; text-align: left; }
+    .home .pos__body sub { font-size: 10px; }
+    .home .pos__coda { margin-top: 18px; padding-left: 24px; }
     .home .feat__label, .home .feat__head { margin-left: var(--m); margin-right: var(--m); }
     .home .feat__label { font-size: 11px; padding-top: 10px; }
     .home .feat__hint { gap: 4px; }
