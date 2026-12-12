@@ -402,3 +402,19 @@
     }, { rootMargin: '-12% 0px -12% 0px', threshold: 0.15 });
     [].concat([].slice.call(scr), [].slice.call(rv), [].slice.call(nums)).forEach(function (el) { io.observe(el); });
 })();
+
+/* ---------- Top menu: mark the page you're on --------------------------- */
+(function () {
+    var links = document.querySelectorAll('.topbar__nav a');
+    if (!links.length) return;
+    var path = location.pathname.replace(/index\.html$/, '').replace(/\/+$/, '/') || '/';
+    function mark() {
+        Array.prototype.forEach.call(links, function (a) {
+            var u = new URL(a.getAttribute('href'), location.origin);
+            var here = u.pathname.replace(/\/+$/, '/') === path && (u.hash ? u.hash === location.hash : true);
+            if (here) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+        });
+    }
+    mark();
+    window.addEventListener('hashchange', mark);
+})();

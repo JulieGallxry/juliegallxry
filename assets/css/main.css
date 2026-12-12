@@ -197,8 +197,12 @@ html.is-dragging, html.is-dragging * { -webkit-user-select: none; user-select: n
 }
 .topbar a { text-decoration: none; }
 .topbar a:hover { text-decoration: underline; text-underline-offset: 4px; }
-.topbar__nav { display: contents; }
-.topbar__toggle { display: flex; padding: 0; background: none; border: 0; color: var(--ink); cursor: pointer; }
+.topbar__brand { display: inline-flex; align-items: center; gap: calc(12 * var(--u)); font-weight: 600; letter-spacing: -0.01em; }
+.topbar__sq { display: block; width: calc(14 * var(--u)); height: calc(14 * var(--u)); background: var(--blue); }
+.topbar__nav { display: flex; gap: calc(48 * var(--u)); }
+.topbar__nav a { position: relative; }
+.topbar__nav a[aria-current]::before { content: ""; position: absolute; left: calc(-16 * var(--u)); top: 50%; width: calc(8 * var(--u)); height: calc(8 * var(--u)); margin-top: calc(-4 * var(--u)); background: var(--blue); }
+.topbar__toggle { display: none; padding: 0; background: none; border: 0; color: var(--ink); cursor: pointer; }
 .topbar__toggle svg { width: calc(40 * var(--u)); height: calc(40 * var(--u)); fill: none; stroke: currentColor; stroke-width: 0.9; stroke-linecap: round; }
 
 /* ---------- Hero (Figma y 80–900) -------------------------------------- */
@@ -644,7 +648,12 @@ html.ab-js .ab .rv.is-in { opacity: 1; }
     }
     .topbar__nav a { padding: 12px 0; font-size: 16px; }
     .topbar.is-open .topbar__nav { display: flex; }
+    .topbar__toggle { display: flex; }
     .topbar__toggle svg { width: 32px; height: 32px; stroke-width: 1.2; }
+    .topbar__sq { width: 12px; height: 12px; }
+    .topbar__brand { gap: 10px; }
+    .topbar__nav { gap: 0; }
+    .topbar__nav a[aria-current]::before { left: auto; right: 0; width: 8px; height: 8px; margin-top: -4px; }
 
     .home section { height: auto; }
 
