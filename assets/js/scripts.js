@@ -372,7 +372,9 @@
     }
     function count(el) {
         if (el.__done) return; el.__done = true;
-        var to = +el.getAttribute('data-to'), pad = +(el.getAttribute('data-pad') || 0);
+        var raw = (el.getAttribute('data-to') || '').trim();
+        if (!/^\d+$/.test(raw)) return;               /* words, ∞, 99+ … just show as typed */
+        var to = +raw, pad = raw.length > 1 && raw[0] === '0' ? raw.length : 0;
         var fmt = function (n) { n = String(n); while (n.length < pad) n = '0' + n; return n; };
         if (reduce) { el.textContent = fmt(to); return; }
         var start = performance.now(), dur = 1100;
