@@ -410,8 +410,10 @@
     var path = location.pathname.replace(/index\.html$/, '').replace(/\/+$/, '/') || '/';
     function mark() {
         Array.prototype.forEach.call(links, function (a) {
-            var u = new URL(a.getAttribute('href'), location.origin);
-            var here = u.pathname.replace(/\/+$/, '/') === path && (u.hash ? u.hash === location.hash : true);
+            var u; try { u = new URL(a.href); } catch (e) { return; }
+            var samePath = u.pathname.replace(/\/+$/, '/') === path;
+            /* on the homepage, Work is "you are here" unless you've jumped to Contact */
+            var here = samePath && (u.hash ? (u.hash === location.hash || (u.hash === '#work' && location.hash !== '#contact')) : !location.hash);
             if (here) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
         });
     }
