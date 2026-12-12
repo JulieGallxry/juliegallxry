@@ -386,9 +386,10 @@ html.is-dragging, html.is-dragging * { -webkit-user-select: none; user-select: n
 }
 .ab-float { position: absolute; margin: 0; animation: ab-drift 9s ease-in-out infinite alternate; }
 .ab-float img { display: block; width: 100%; height: auto; }
-.ab-float--1 { left: calc(var(--gx) + 900 * var(--u)); top: calc(36 * var(--u)); width: calc(170 * var(--u)); }
-.ab-float--2 { right: calc(var(--gx) + 40 * var(--u)); top: calc(250 * var(--u)); width: calc(220 * var(--u)); animation-delay: -3s; }
-.ab-float--3 { left: calc(var(--gx) + 760 * var(--u)); top: calc(340 * var(--u)); width: calc(160 * var(--u)); animation-delay: -6s; }
+.ab-float--1 { left: calc(var(--gx) + 880 * var(--u)); top: calc(40 * var(--u)); width: calc(270 * var(--u)); }
+.ab-float--2 { right: calc(var(--gx) + 40 * var(--u)); top: calc(130 * var(--u)); width: calc(170 * var(--u)); animation-delay: -3s; }
+.ab-float--3 { left: calc(var(--gx) + 760 * var(--u)); top: calc(350 * var(--u)); width: calc(230 * var(--u)); animation-delay: -6s; }
+.ab-float--4 { left: calc(var(--gx) + 120 * var(--u)); top: calc(590 * var(--u)); width: calc(240 * var(--u)); animation-delay: -4.5s; }
 @keyframes ab-drift { 0% { transform: translateY(0); opacity: 0.55; } 50% { opacity: 1; } 100% { transform: translateY(calc(-18 * var(--u))); opacity: 0.7; } }
 .ab-hero__box { position: absolute; left: calc(var(--gx) + 700 * var(--u)); top: calc(560 * var(--u)); width: calc(560 * var(--u)); }
 .ab-hero__box p { font-size: calc(20 * var(--u)); text-transform: uppercase; }
@@ -754,7 +755,7 @@ html.ab-js .ab .rv.is-in { opacity: 1; }
     .ab-box p, .ab-intro__text, .ab-intro__text p { font-size: 14px; }
     .ab-hero { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 12px; height: auto; padding: 48px var(--m) 56px; }
     .ab-hero__title { position: static; flex: 0 0 100%; max-width: none; margin-bottom: 28px; font-size: 15.5vw; }
-    .ab-float { position: static; width: calc((100% - 24px) / 3) !important; }
+    .ab-float { position: static; width: calc((100% - 12px) / 2) !important; }
     .ab-hero__box { position: relative; left: auto; top: auto; flex: 0 0 100%; width: auto; margin-top: 28px; }
     .ab-hero__box p { font-size: 15px; }
     .ab-intro { padding: 32px var(--m) 72px; }
@@ -815,3 +816,10 @@ html.ab-js .ab .rv.is-in { opacity: 1; }
 
 /* Inter metric fine-tuning against the Figma render */
 .footer__wordmark, .beyond__title, .beyond__headline, .meta, .footer__col { letter-spacing: -0.02em; }
+
+/* ---------- Titles share the JULIE GALLXRY™ wordmark face ---------------
+   Inter SemiBold, tight tracking, capitals — same as the hero wordmark. */
+.ab-hero__title, .ab-big, .ab-split__title, .ab-stat__num, .feat__title, .inner-head__title, .about__title {
+    font-family: var(--font); font-weight: 600; letter-spacing: -0.025em;
+}
+.feat__title { text-transform: uppercase; }
