@@ -344,3 +344,59 @@
         strip.addEventListener('dragstart', function (e) { e.preventDefault(); });
     });
 })();
+
+/* ---------- About page: scramble headlines, soft reveal, count-up ------- */
+(function () {
+    var page = document.querySelector('main.ab');
+    if (!page) return;
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    document.documentElement.classList.add('ab-js');
+    var GLYPHS = '=!<>_/{}[]#%*+?;:';
+
+    function scramble(el) {
+        if (reduce || el.__busy) return;
+        var target = el.getAttribute('data-text') || el.textContent;
+        el.setAttribute('data-text', target);
+        el.__busy = true;
+        var start = performance.now(), dur = Math.min(1400, 300 + target.length * 45);
+        (function frame(now) {
+            var t = Math.min(1, (now - start) / dur), done = Math.floor(t * target.length), out = '';
+            for (var i = 0; i < target.length; i++) {
+                var ch = target[i];
+                out += (i < done || ch === ' ') ? ch : GLYPHS[(Math.random() * GLYPHS.length) | 0];
+            }
+            el.textContent = out;
+            if (t < 1) requestAnimationFrame(frame); else { el.textContent = target; el.__busy = false; }
+        })(start);
+    }
+    function count(el) {
+        if (el.__done) return; el.__done = true;
+        var to = +el.getAttribute('data-to'), pad = +(el.getAttribute('data-pad') || 0);
+        var fmt = function (n) { n = String(n); while (n.length < pad) n = '0' + n; return n; };
+        if (reduce) { el.textContent = fmt(to); return; }
+        var start = performance.now(), dur = 1100;
+        (function frame(now) {
+            var t = Math.min(1, (now - start) / dur), e = 1 - Math.pow(1 - t, 3);
+            el.textContent = fmt(Math.round(e * to));
+            if (t < 1) requestAnimationFrame(frame);
+        })(start);
+    }
+
+    var scr = page.querySelectorAll('.js-scramble');
+    var rv = page.querySelectorAll('.rv');
+    var nums = page.querySelectorAll('.js-count');
+    if (!('IntersectionObserver' in window)) {
+        Array.prototype.forEach.call(rv, function (el) { el.classList.add('is-in'); });
+        return;
+    }
+    var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (en) {
+            var el = en.target;
+            if (el.classList.contains('rv')) el.classList.toggle('is-in', en.isIntersecting);
+            if (en.isIntersecting && el.classList.contains('js-scramble')) scramble(el);
+            if (en.isIntersecting && el.classList.contains('js-count')) count(el);
+        });
+    }, { rootMargin: '-12% 0px -12% 0px', threshold: 0.15 });
+    [].concat([].slice.call(scr), [].slice.call(rv), [].slice.call(nums)).forEach(function (el) { io.observe(el); });
+    Array.prototype.forEach.call(scr, function (el) { el.addEventListener('mouseenter', function () { scramble(el); }); });
+})();
