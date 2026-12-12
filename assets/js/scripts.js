@@ -354,7 +354,8 @@
     var GLYPHS = '=!<>_/{}[]#%*+?;:';
 
     function scramble(el) {
-        if (reduce || el.__busy) return;
+        if (reduce || el.__busy || el.__played) return;   /* plays once per visit */
+        el.__played = true;
         var target = el.getAttribute('data-text') || el.textContent;
         el.setAttribute('data-text', target);
         el.__busy = true;
@@ -398,5 +399,4 @@
         });
     }, { rootMargin: '-12% 0px -12% 0px', threshold: 0.15 });
     [].concat([].slice.call(scr), [].slice.call(rv), [].slice.call(nums)).forEach(function (el) { io.observe(el); });
-    Array.prototype.forEach.call(scr, function (el) { el.addEventListener('mouseenter', function () { scramble(el); }); });
 })();
