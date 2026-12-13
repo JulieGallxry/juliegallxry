@@ -505,6 +505,7 @@ html.ab-js .ab .rv.is-in { opacity: 1; }
 .work.is-list .feat__head { margin-bottom: 0; }
 .work.is-list .feat__hint { display: none; }
 body { padding-bottom: calc(96 * var(--u)); }
+.home-template { padding-bottom: 0; }   /* homepage is one screen, no footer */
 .motion-off .cursor-trail { display: none !important; }
 .motion-off .ab-float { animation-play-state: paused; }
 
