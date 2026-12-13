@@ -1529,3 +1529,5 @@ html.intro-on, html.intro-on body { overflow: hidden; }
 .cx-intro.is-fading .cx-intro__side { transform: none; }
 /* homepage clocks side by side, not stacked */
 .home-template .ph-clock { flex-direction: row; gap: 22px; }
+/* blurb gets its width from the dock bar (set in JS); pad the text in to match the bar's inner edge */
+.ph-blurb { box-sizing: border-box; padding-left: 0; }

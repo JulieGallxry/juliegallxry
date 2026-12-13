@@ -1103,3 +1103,33 @@
     window.addEventListener('keydown', finish, { once: true });
     /* on phones only a tap skips it, so touching the screen while it loads doesn't hide it */
 })();
+
+/* ---------- Header blurb lines up with the Home / Work / About / Contact bar ---------- */
+(function () {
+    var dock = document.querySelector('.ph-dock'), blurb = document.querySelector('.ph-blurb');
+    if (!dock || !blurb) return;
+    function align() {
+        blurb.style.left = ''; blurb.style.width = ''; blurb.style.maxWidth = '';
+        if (getComputedStyle(blurb).display === 'none') return;
+        var d = dock.getBoundingClientRect(), b = blurb.getBoundingClientRect();
+        if (!d.width) return;
+        /* same left edge and same width as the bar, so the two read as one column */
+        blurb.style.position = 'relative';
+        blurb.style.left = (d.left - b.left) + 'px';
+        blurb.style.width = d.width + 'px';
+        blurb.style.maxWidth = 'none';
+        /* keep it to two full lines (no lone "unexpected." on a third line): ease the type down a touch if needed */
+        blurb.style.fontSize = '';
+        var fs = parseFloat(getComputedStyle(blurb).fontSize), lh = parseFloat(getComputedStyle(blurb).lineHeight) || fs * 1.2;
+        var min = fs * 0.85;
+        while (blurb.getBoundingClientRect().height > lh * 2.5 && fs > min) {
+            fs -= 0.1; blurb.style.fontSize = fs.toFixed(1) + 'px';
+            lh = parseFloat(getComputedStyle(blurb).lineHeight) || fs * 1.2;
+        }
+        if (blurb.getBoundingClientRect().height > lh * 2.5) blurb.style.fontSize = '';   /* too narrow to fit two lines: keep the normal size */
+    }
+    align();
+    window.addEventListener('load', align);
+    window.addEventListener('resize', align);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(align);
+})();
