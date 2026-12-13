@@ -1407,3 +1407,7 @@ html.intro-on, html.intro-on body { overflow: hidden; }
 .wall__img img { box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5); }
 .wall__hint { color: rgba(255, 255, 255, 0.75); }
 .wall__cell:focus-visible { outline-color: var(--yellow); }
+/* Phantom-style framing: each photo sits small in the middle of its screen with lots of black around it */
+.wall__img { padding: 0; }
+.wall__img img { width: 66%; height: auto; max-width: none; max-height: 100%; aspect-ratio: 1 / 1; object-fit: cover; }
+@media (max-width: 899px) { .wall__img img { width: 70%; } }

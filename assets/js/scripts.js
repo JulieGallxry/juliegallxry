@@ -842,7 +842,7 @@
         wall.style.height = Math.max(420, window.innerHeight - (head ? head.offsetHeight : 0)) + 'px';
         W = wall.clientWidth; H = wall.clientHeight;
         phone = W < 900;
-        cw = phone ? W / 1.6 : Math.max(280, W / 3.3);   /* fewer, larger screens */
+        cw = phone ? W / 1.7 : Math.max(220, W / 4.3);   /* Phantom-like density, still never the same photo twice in view */
         ch = cw * (phone ? 1.08 : 0.96);
         cols = Math.ceil(W / cw) + 3; rows = Math.ceil(H / ch) + 3;
         stage.innerHTML = ''; cells = [];
@@ -873,7 +873,7 @@
             var far = Math.abs(nx) > 1.9 || Math.abs(ny) > 2.3;
             cell.el.style.visibility = far ? 'hidden' : '';   /* off-screen screens would bend behind the camera */
             if (far) continue;
-            var tz = Math.min(persp * 0.45, (nx * nx * 0.55 + ny * ny * 0.35) * cw * 0.9 * curve);
+            var tz = Math.min(persp * 0.45, (nx * nx * 0.55 + ny * ny * 0.35) * cw * 0.45 * curve);
             var ry = -nx * 24 * curve, rx = ny * 16 * curve;
             cell.el.style.transform = 'translate3d(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px,' + tz.toFixed(1) + 'px) rotateY(' + ry.toFixed(2) + 'deg) rotateX(' + rx.toFixed(2) + 'deg)';
         }
