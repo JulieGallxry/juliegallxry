@@ -543,8 +543,8 @@
         img.style.top = Math.random() * Math.max(0, H - h) + 'px';
         img.style.zIndex = ++z;
     }
-    function show() {
-        if (Date.now() < paused || window.jgMotionOff) return;
+    function show(force) {
+        if (!force && (Date.now() < paused || window.jgMotionOff)) return;
         var img = null;
         for (var t = 0; t < pics.length && !img; t++) {
             var cand = pics[i % pics.length]; i++;
@@ -565,11 +565,12 @@
         };
         if (img.complete && img.naturalWidth) go(); else img.addEventListener('load', go, { once: true });
     }
-    if (reduce) { for (var k = 0; k < 4; k++) show(); return; }
-    show(); show();
-    var timer = setInterval(show, 1100);
+    /* with motion off or reduced, lay out a still collage instead of an empty band */
+    for (var k = 0; k < 4; k++) show(true);
+    if (reduce) return;
+    var timer = setInterval(show, 1800);
     document.addEventListener('visibilitychange', function () {
-        if (document.hidden) clearInterval(timer); else timer = setInterval(show, 1100);
+        if (document.hidden) clearInterval(timer); else timer = setInterval(show, 1800);
     });
 })();
 
