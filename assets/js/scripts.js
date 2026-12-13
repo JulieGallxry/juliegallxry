@@ -944,7 +944,7 @@
     var dataEl = document.getElementById('wall-data');
     var btns = document.querySelectorAll('.js-wall-view');
     if (!wall || !list || !dataEl || !btns.length) return;
-    var data = JSON.parse(dataEl.textContent);
+    var data = JSON.parse(dataEl.textContent).slice().sort(function (a, b) { return a.n < b.n ? -1 : 1; });   /* list stays in project order */
     var esc = function (t) { var d = document.createElement('div'); d.textContent = t; return d.innerHTML; };
     list.innerHTML = '<ol class="wall-list__rows">' + data.map(function (d) {
         return '<li><a class="wall-list__row" href="/' + d.s + '/" data-img="' + d.i[0][0] + '">' +
