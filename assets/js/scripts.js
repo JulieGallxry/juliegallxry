@@ -796,3 +796,138 @@
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { lastW = 0; fit(); });
     window.addEventListener('resize', fit);
 })();
+
+/* ---------- Homepage: Phantom-style wall of screens, in Julie's blue -------
+   An endless grid of project "screens" curving around the viewer. Drag (or
+   scroll) to explore; click a screen to open the project. */
+(function () {
+    var wall = document.querySelector('.js-wall');
+    var dataEl = document.getElementById('wall-data');
+    if (!wall || !dataEl) return;
+    var data = JSON.parse(dataEl.textContent);
+    var stage = wall.querySelector('.wall__stage');
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var W, H, cw, ch, cols, rows, cells = [], phone, persp = 900;
+    var ox = 0, oy = 0, vx = 0, vy = 0, drag = null, moved = 0, lastT = 0;
+
+    function mod(a, n) { return ((a % n) + n) % n; }
+    function item(gc, gr) {
+        /* a skewed layout: going across steps 1 project, going down steps 3, so a
+           project only comes round again a few screens away. Its photo is picked so
+           the same picture never shows twice in one view (worked out for 11 projects
+           and a view up to 5 screens wide and 4 tall). */
+        var n = data.length, line = gc + 3 * gr;
+        var k = mod(line, n), lap = Math.floor(line / n);
+        var d = data[k], L = d.i.length;
+        var v = mod(L === 3 ? gr + lap : gr, L);
+        return { d: d, v: v, key: k + ':' + v };
+    }
+    function fill(cell, it) {
+        if (cell.key === it.key) return;
+        cell.key = it.key;
+        var d = it.d, pic = d.i[it.v];
+        var a = cell.el;
+        a.href = '/' + d.s + '/';
+        a.setAttribute('aria-label', d.t + ', ' + d.c);
+        a.querySelector('.wall__cat').textContent = d.c;
+        a.querySelector('.wall__name').textContent = d.t;
+        var img = a.querySelector('img');
+        img.src = pic[0];
+        /* every photo is cropped to a square, like the original portfolio */
+        img.style.objectPosition = pic[2] || '';
+        a.querySelector('.wall__num').textContent = d.n;
+    }
+    var head = document.querySelector('.ph-head');
+    function build() {
+        wall.style.height = Math.max(420, window.innerHeight - (head ? head.offsetHeight : 0)) + 'px';
+        W = wall.clientWidth; H = wall.clientHeight;
+        phone = W < 900;
+        cw = phone ? W / 1.6 : Math.max(280, W / 3.3);   /* fewer, larger screens */
+        ch = cw * (phone ? 1.08 : 0.96);
+        cols = Math.ceil(W / cw) + 3; rows = Math.ceil(H / ch) + 3;
+        stage.innerHTML = ''; cells = [];
+        persp = phone ? 700 : Math.max(900, W * 0.8);
+        stage.style.perspective = persp + 'px';
+        for (var r = 0; r < rows; r++) for (var c = 0; c < cols; c++) {
+            var a = document.createElement('a');
+            a.className = 'wall__cell';
+            a.style.width = cw + 'px'; a.style.height = ch + 'px';
+            a.innerHTML = '<span class="wall__top"><b class="wall__cat"></b><i class="wall__name"></i></span>' +
+                '<span class="wall__img"><img alt="" draggable="false" decoding="async"></span>' +
+                '<span class="wall__bot"><span class="wall__num"></span></span>';
+            stage.appendChild(a);
+            cells.push({ el: a, c: c, r: r, key: null });
+        }
+        place();
+    }
+    function place() {
+        var sx = mod(ox, cw), sy = mod(oy, ch);
+        var bc = Math.floor(ox / cw), br = Math.floor(oy / ch);
+        var curve = phone ? 0.6 : 1;
+        for (var k = 0; k < cells.length; k++) {
+            var cell = cells[k];
+            var x = (cell.c - 1) * cw + sx, y = (cell.r - 1) * ch + sy;
+            fill(cell, item(cell.c - 1 - bc, cell.r - 1 - br));
+            /* curve: screens bend towards you at the edges, like the inside of a sphere */
+            var nx = (x + cw / 2 - W / 2) / (W / 2), ny = (y + ch / 2 - H / 2) / (H / 2);
+            var far = Math.abs(nx) > 1.9 || Math.abs(ny) > 2.3;
+            cell.el.style.visibility = far ? 'hidden' : '';   /* off-screen screens would bend behind the camera */
+            if (far) continue;
+            var tz = Math.min(persp * 0.45, (nx * nx * 0.55 + ny * ny * 0.35) * cw * 0.9 * curve);
+            var ry = -nx * 24 * curve, rx = ny * 16 * curve;
+            cell.el.style.transform = 'translate3d(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px,' + tz.toFixed(1) + 'px) rotateY(' + ry.toFixed(2) + 'deg) rotateX(' + rx.toFixed(2) + 'deg)';
+        }
+    }
+
+    /* drag with momentum */
+    wall.addEventListener('pointerdown', function (e) {
+        if (e.button !== 0) return;
+        if (e.target.closest && e.target.closest('.wall-sq')) return;   /* the colour squares move on their own */
+        drag = { x: e.clientX, y: e.clientY, ox: ox, oy: oy, id: e.pointerId };
+        moved = 0; vx = vy = 0; lastT = performance.now();
+        wall.classList.add('is-grabbing');
+    });
+    window.addEventListener('pointermove', function (e) {
+        if (!drag || e.pointerId !== drag.id) return;
+        var nx = drag.ox + (e.clientX - drag.x), ny = drag.oy + (e.clientY - drag.y);
+        var now = performance.now(), dt = Math.max(1, now - lastT);
+        vx = (nx - ox) / dt * 16; vy = (ny - oy) / dt * 16; lastT = now;
+        moved = Math.max(moved, Math.abs(e.clientX - drag.x) + Math.abs(e.clientY - drag.y));
+        if (moved > 6) { try { wall.setPointerCapture(e.pointerId); } catch (err) {} }
+        ox = nx; oy = ny; place();
+    });
+    function end() { if (!drag) return; drag = null; wall.classList.remove('is-grabbing'); }
+    window.addEventListener('pointerup', end);
+    window.addEventListener('pointercancel', end);
+    /* a drag is not a click */
+    wall.addEventListener('click', function (e) { if (moved > 6) { e.preventDefault(); e.stopPropagation(); } }, true);
+    wall.addEventListener('dragstart', function (e) { e.preventDefault(); });
+    /* trackpad / mouse wheel explores the wall too */
+    wall.addEventListener('wheel', function (e) {
+        e.preventDefault();
+        vx -= e.deltaX * 0.35; vy -= e.deltaY * 0.35;
+    }, { passive: false });
+
+    function tick() {
+        if (!drag) {
+            ox += vx; oy += vy;
+            vx *= 0.92; vy *= 0.92;
+            if (Math.abs(vx) < 0.02) vx = 0;
+            if (Math.abs(vy) < 0.02) vy = 0;
+            /* a slow idle drift, unless motion is off */
+            if (!reduce && !window.jgMotionOff && !vx && !vy) { ox -= 0.12; oy -= 0.08; }
+            place();
+        }
+        requestAnimationFrame(tick);
+    }
+
+    var lastW = 0, lastH = 0;
+    function resize() {
+        if (Math.abs(window.innerWidth - lastW) < 2 && Math.abs(window.innerHeight - lastH) < 120) return;
+        lastW = window.innerWidth; lastH = window.innerHeight;
+        build();
+    }
+    resize();
+    window.addEventListener('resize', resize);
+    requestAnimationFrame(tick);
+})();

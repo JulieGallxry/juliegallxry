@@ -1269,3 +1269,141 @@ body { padding-bottom: calc(96 * var(--u)); }
 .pj-pair--natural .pj-shot { aspect-ratio: auto; background: none; }
 .pj-pair--natural .pj-shot img { height: auto; object-fit: initial; }
 @media (max-width: 899px) { .pj-video + .pj-video { margin-top: 10px; } }
+
+/* ---------- Homepage intro screen (blue, Phantom-style) ---------- */
+html.intro-on, html.intro-on body { overflow: hidden; }
+.jg-intro {
+    position: fixed; inset: 0; z-index: 10000; background: var(--blue); cursor: pointer;
+    transition: transform 0.95s cubic-bezier(0.75, 0, 0.2, 1);
+}
+.jg-intro.is-out { transform: translateY(-100%); }
+.jg-intro__screen {
+    position: absolute; inset: 5vh 4vw 7vh; overflow: hidden; border-radius: clamp(14px, 1.8vw, 30px);
+    background: radial-gradient(ellipse at 50% 45%, #4652ff 0%, #2230ee 38%, #121c9e 78%, #0a1068 100%);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14), inset 0 0 160px rgba(0, 0, 40, 0.55), 0 30px 80px rgba(0, 0, 40, 0.35);
+}
+.jg-intro__cv { display: block; width: 100%; height: 100%; }
+.jg-intro__scan {
+    position: absolute; inset: 0; pointer-events: none;
+    background: repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.05) 0 1px, transparent 1px 3px);
+}
+.jg-intro__meta {
+    position: absolute; left: 4vw; right: 4vw; bottom: 0; height: 7vh;
+    display: flex; align-items: center; justify-content: space-between;
+    font-family: var(--f-thermal); font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: rgba(255, 255, 255, 0.8);
+}
+.jg-intro__skip { padding: 0; border: 0; background: none; color: #fff; font: inherit; letter-spacing: inherit; text-transform: inherit; cursor: pointer; }
+.jg-intro__skip:hover { color: var(--yellow); }
+@media (max-width: 899px) {
+    .jg-intro__screen { inset: 3vh 16px 8vh; }
+    .jg-intro__meta { left: 16px; right: 16px; height: 8vh; font-size: 11px; }
+}
+
+/* ============================================================
+   Homepage: Phantom-style wall of screens, in Julie's blue
+   ============================================================ */
+.wall { position: relative; height: 100svh; min-height: 520px; overflow: hidden; background: var(--blue); touch-action: none; cursor: grab; -webkit-user-select: none; user-select: none; }
+.wall.is-grabbing { cursor: grabbing; }
+.wall__stage { position: absolute; inset: 0; perspective-origin: 50% 50%; transform-style: preserve-3d; }
+.wall::after { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 2;
+    background: radial-gradient(ellipse at 50% 50%, transparent 52%, rgba(6, 10, 90, 0.55) 100%); }
+.wall__cell {
+    position: absolute; left: 0; top: 0; display: flex; flex-direction: column; justify-content: space-between;
+    padding: 12px 14px; color: #fff; text-decoration: none; backface-visibility: hidden; will-change: transform;
+    box-shadow: inset -1px -1px 0 rgba(255, 255, 255, 0.2);
+}
+.wall__top, .wall__bot { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 18px; }
+.wall__cat, .wall__name, .wall__num, .wall__tags em {
+    font-family: var(--f-thermal); font-size: 10px; font-weight: 400; font-style: normal; letter-spacing: 0.06em; text-transform: uppercase; white-space: nowrap;
+}
+.wall__name { opacity: 0.85; overflow: hidden; text-overflow: ellipsis; }
+.wall__img { flex: 1; display: grid; place-items: center; min-height: 0; padding: 8px 0; }
+.wall__img img { display: block; width: auto; height: 100%; max-width: 72%; aspect-ratio: 1 / 1; object-fit: cover; box-shadow: 0 10px 30px rgba(0, 0, 40, 0.35); transition: transform 0.5s cubic-bezier(.2,.7,.2,1); }
+.wall__cell:hover .wall__img img, .wall__cell:focus-visible .wall__img img { transform: scale(1.06); }
+.wall__cell:focus-visible { outline: 2px solid var(--yellow); outline-offset: -4px; }
+.wall__tags { display: flex; gap: 4px; overflow: hidden; }
+.wall__tags em { padding: 3px 7px; border-radius: 999px; background: rgba(255, 255, 255, 0.16); }
+.wall__num { opacity: 0.7; }
+.wall__hint { position: absolute; z-index: 3; left: calc(var(--gx) + 40 * var(--u)); bottom: calc(34 * var(--u)); margin: 0;
+    font-family: var(--f-thermal); font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: rgba(255, 255, 255, 0.85); pointer-events: none; }
+.wall__fallback { position: relative; z-index: 3; padding: 140px 40px; color: #fff; }
+.wall__fallback a { color: #fff; }
+
+/* the header floats over the wall in white */
+.home-template .ph-head { position: absolute; left: 0; right: 0; top: 0; z-index: 40; pointer-events: none;
+    background: linear-gradient(rgba(8, 14, 110, 0.55), rgba(8, 14, 110, 0)); }
+.home-template .ph-head > * { pointer-events: auto; }
+.home-template .ph-logo img { filter: brightness(0) invert(1); }
+.home-template .ph-motion, .home-template .ph-blurb, .home-template .ph-clock b { color: #fff; }
+.home-template .ph-clock { color: rgba(255, 255, 255, 0.65); }
+.home-template .ph-clock__ico { background: #fff; }
+.home-template .ph-clock__ico--moon { background: transparent; box-shadow: inset calc(-3 * var(--u)) calc(-1 * var(--u)) 0 0 rgba(255, 255, 255, 0.7); }
+.home-template .ph-motion__bars { background: repeating-linear-gradient(90deg, #fff 0 calc(2 * var(--u)), transparent calc(2 * var(--u)) calc(4 * var(--u))); opacity: 0.7; }
+.home-template .ph-talk { background: #fff; color: var(--blue); }
+.home-template { background: var(--blue); }
+
+@media (max-width: 899px) {
+    .wall__cell { padding: 10px 12px; }
+    .wall__cat, .wall__name, .wall__num, .wall__tags em { font-size: 9.5px; }
+    .wall__hint { left: 16px; bottom: 84px; font-size: 11px; }
+    .home-template .ph-motion__bars { width: 20px; }
+}
+.home .wall { height: 100svh; }   /* beats the old phone rule that let homepage sections shrink */
+/* homepage wall: a slightly deeper blue */
+.wall, .home-template { background: #1520b4; }
+
+/* homepage wall: light grey instead of blue, with dark text */
+.wall, .home-template { background: #e4e4e4; }
+.wall::after { background: radial-gradient(ellipse at 50% 50%, transparent 55%, rgba(0, 0, 0, 0.12) 100%); }
+.wall__cell { color: var(--ink); box-shadow: inset -1px -1px 0 rgba(0, 0, 0, 0.14); }
+.wall__tags em { background: rgba(0, 0, 0, 0.08); }
+.wall__img img { box-shadow: 0 10px 28px rgba(0, 0, 0, 0.18); }
+.wall__hint { color: rgba(35, 35, 35, 0.75); }
+.wall__cell:focus-visible { outline-color: var(--blue); }
+.home-template .ph-head { background: linear-gradient(rgba(228, 228, 228, 0.92), rgba(228, 228, 228, 0)); }
+.home-template .ph-logo img { filter: none; }
+.home-template .ph-motion, .home-template .ph-blurb, .home-template .ph-clock b { color: var(--ink); }
+.home-template .ph-clock { color: #7a7a7a; }
+.home-template .ph-clock__ico { background: var(--ink); }
+.home-template .ph-clock__ico--moon { background: transparent; box-shadow: inset calc(-3 * var(--u)) calc(-1 * var(--u)) 0 0 #7a7a7a; }
+.home-template .ph-motion__bars { background: repeating-linear-gradient(90deg, var(--ink) 0 calc(2 * var(--u)), transparent calc(2 * var(--u)) calc(4 * var(--u))); opacity: 0.6; }
+.home-template .ph-talk { background: var(--blue); color: #fff; }
+
+/* ---------- Homepage wall, softened to feel like Julie's site ---------- */
+/* 1. the header gets its own solid strip again */
+.home-template .ph-head { position: relative; background: var(--paper); pointer-events: auto; }
+.home .wall { height: calc(100svh - 110px); }   /* JS sets the exact height under the header */
+/* 2. her tagline, top left, on a little paper label */
+.wall__tagline {
+    position: absolute; z-index: 6; left: calc(var(--gx) + 40 * var(--u)); top: calc(22 * var(--u)); margin: 0; max-width: calc(330 * var(--u));
+    padding: calc(10 * var(--u)) calc(14 * var(--u)); background: var(--paper); color: #6b6b6b;
+    font-size: calc(24 * var(--u)); line-height: 1.2; letter-spacing: -0.02em; box-shadow: 0 calc(8 * var(--u)) calc(24 * var(--u)) rgba(0, 0, 0, 0.08);
+}
+/* 3. her colour squares float over the wall and can be dragged */
+.wall-sq { position: absolute; z-index: 7; }
+.wall-sq--1 { left: calc(var(--gx) + 70 * var(--u)); bottom: calc(150 * var(--u)); width: calc(70 * var(--u)); height: calc(70 * var(--u)); top: auto; }
+.wall-sq--2 { right: calc(var(--gx) + 120 * var(--u)); top: calc(90 * var(--u)); width: calc(38 * var(--u)); height: calc(38 * var(--u)); left: auto; }
+.wall-sq--3 { right: calc(var(--gx) + 60 * var(--u)); bottom: calc(220 * var(--u)); width: calc(50 * var(--u)); height: calc(50 * var(--u)); left: auto; top: auto; }
+.wall-sq--4 { left: 46%; top: calc(36 * var(--u)); width: calc(46 * var(--u)); height: calc(46 * var(--u)); }
+/* 4. calmer screens: no tag pills, just the number */
+.wall__bot { justify-content: flex-end; }
+.wall__cell { padding: 14px 16px; }
+.wall__hint { bottom: calc(34 * var(--u)); }
+@media (max-width: 899px) {
+    .home .wall { height: calc(100svh - 70px); }
+    .wall__tagline { left: 16px; top: 12px; max-width: 70%; padding: 8px 10px; font-size: 16px; }
+    .wall-sq--1 { left: 18px; bottom: 140px; width: 34px; height: 34px; }
+    .wall-sq--2 { right: 20px; top: 70px; width: 22px; height: 22px; }
+    .wall-sq--3 { right: 16px; bottom: 200px; width: 26px; height: 26px; }
+    .wall-sq--4 { display: none; }
+}
+@media (max-width: 899px) { .home .wall-sq { display: block; } .home .wall-sq--4 { display: none; } }
+
+/* homepage wall: black, like Phantom's screens; header strip stays paper */
+.wall { background: #0b0b0b; }
+.home-template { background: #0b0b0b; }
+.wall::after { background: radial-gradient(ellipse at 50% 50%, transparent 50%, rgba(0, 0, 0, 0.6) 100%); }
+.wall__cell { color: #fff; box-shadow: inset -1px -1px 0 rgba(255, 255, 255, 0.16); }
+.wall__img img { box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5); }
+.wall__hint { color: rgba(255, 255, 255, 0.75); }
+.wall__cell:focus-visible { outline-color: var(--yellow); }
