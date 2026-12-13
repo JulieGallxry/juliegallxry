@@ -535,9 +535,10 @@
     var pics = [].slice.call(stage.querySelectorAll('.mh__pic'));
     var nameEl = document.querySelector('.js-reel-name');
     var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    var SPEED = 1000, MAX = 8;
+    var SPEED = 1000, MAX = stage.clientWidth < 600 ? 4 : 8;   /* a calmer pile on phones */
     var i = 0, z = 1, shown = [], paused = 0;
-    var mx = 0, my = 0, ex = 0, ey = 0;              /* cursor target and eased value, -1…1 */
+    var mx = 0, my = 0, ex = 0, ey = 0;
+    var AMP = stage.clientWidth < 600 ? 14 : 46;   /* how far the pile leans/sways */              /* cursor target and eased value, -1…1 */
     function parked(img) { return !!(img.__parked || img.style.translate); }
     /* grabbing a photo parks it: it stops sinking so it stays exactly where it's dropped */
     stage.addEventListener('pointerdown', function (e) {
@@ -554,14 +555,19 @@
         var W = stage.clientWidth, H = stage.clientHeight;
         var k = parseFloat(img.getAttribute('data-scale')) || 1;   /* some photos are set to show smaller */
         var phone = W < 600;
-        var h = H * (phone ? 0.32 + Math.random() * 0.22 : 0.5 + Math.random() * 0.38) * k;
+        var h = H * (phone ? 0.24 + Math.random() * 0.12 : 0.5 + Math.random() * 0.38) * k;
         var ratio = (img.naturalWidth && img.naturalHeight) ? img.naturalWidth / img.naturalHeight : 1.4;
-        var w = Math.min(h * ratio, W * (phone ? 0.86 : 0.62) * k); h = w / ratio;
-        /* land near the middle, like a pile (on a tall phone screen it spreads up and down) */
-        var left = (W - w) / 2 + (Math.random() - 0.5) * W * (phone ? 0.16 : 0.42);
-        var top = (H - h) / 2 + (Math.random() - 0.5) * H * (phone ? 0.42 : 0.36);
-        left = Math.max(-w * 0.08, Math.min(W - w * 0.92, left));
-        top = Math.max(-h * 0.06, Math.min(H - h * 0.94, top));
+        var w = Math.min(h * ratio, W * (phone ? 0.74 : 0.62) * k); h = w / ratio;
+        /* land near the middle, like a pile */
+        var left = (W - w) / 2 + (Math.random() - 0.5) * W * (phone ? 0.2 : 0.42);
+        var top = (H - h) / 2 + (Math.random() - 0.5) * H * (phone ? 0.22 : 0.36);
+        if (phone) {   /* on a phone, keep every photo fully on screen */
+            left = Math.max(0, Math.min(W - w, left));
+            top = Math.max(0, Math.min(H - h, top));
+        } else {
+            left = Math.max(-w * 0.08, Math.min(W - w * 0.92, left));
+            top = Math.max(-h * 0.06, Math.min(H - h * 0.94, top));
+        }
         img.style.width = w + 'px';
         img.style.left = left + 'px';
         img.style.top = top + 'px';
@@ -636,7 +642,7 @@
                 var age = (now - (img.__born || now)) / 1000;
                 var sc = Math.min(1, Math.max(0.7, 1 - age * 0.04));        /* sinks back slowly */
                 var f = 1 / (1 + depth * 0.45);                /* top layers lean the most */
-                img.style.transform = 'translate3d(' + (ex * 46 * f).toFixed(1) + 'px,' + (ey * 30 * f).toFixed(1) + 'px,0) scale(' + sc.toFixed(4) + ')';
+                img.style.transform = 'translate3d(' + (ex * AMP * f).toFixed(1) + 'px,' + (ey * AMP * 0.65 * f).toFixed(1) + 'px,0) scale(' + sc.toFixed(4) + ')';
             }
         }
         requestAnimationFrame(frame);
