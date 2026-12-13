@@ -842,7 +842,8 @@
     data.forEach(function (d) { d.i.forEach(function (pic) { var im = new Image(); im.decoding = 'async'; im.src = pic[0]; }); });
     var plane = null;
     function build() {
-        wall.style.height = Math.max(420, window.innerHeight - (head ? head.offsetHeight : 0)) + 'px';
+        var floats = head && getComputedStyle(head).position === 'absolute';   /* Phantom-style header floats over the wall */
+        wall.style.height = Math.max(420, window.innerHeight - (head && !floats ? head.offsetHeight : 0)) + 'px';
         W = wall.clientWidth; H = wall.clientHeight;
         phone = W < 900;
         /* whole-pixel screen sizes, so every seam lands on the same sub-pixel and the lines stay straight */
@@ -917,12 +918,8 @@
     /* a drag is not a click */
     wall.addEventListener('click', function (e) { if (moved > 6) { e.preventDefault(); e.stopPropagation(); } }, true);
     wall.addEventListener('dragstart', function (e) { e.preventDefault(); });
-    /* trackpad / mouse wheel explores the wall too */
-    wall.addEventListener('wheel', function (e) {
-        e.preventDefault();
-        var k = e.deltaMode === 1 ? 30 : 1;
-        tx -= e.deltaX * k; ty -= e.deltaY * k;
-    }, { passive: false });
+    /* like Phantom, the wall only moves when you drag it: scrolling does nothing */
+    wall.addEventListener('wheel', function (e) { e.preventDefault(); }, { passive: false });
 
     var prevT = 0;
     function tick(t) {
