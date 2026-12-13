@@ -982,3 +982,76 @@
     try { saved = localStorage.getItem('jg-wall-view'); } catch (e) {}
     if (saved === 'list') set('list', false);
 })();
+
+/* ---------- Homepage intro (Cappen-style) --------------------------------
+   Julie's work deals itself onto a card in the middle of the screen; each new
+   photo lands on top and the earlier ones squash into a shrinking stack below,
+   while the card slowly grows. Then the screen lifts away to the wall. */
+(function () {
+    var box = document.getElementById('cx-intro');
+    if (!box) return;
+    var stage = box.querySelector('.js-cx-stack');
+    var pics = [];
+    try {
+        /* only the strongest shots: no Insights (social media) and none of the extra crops */
+        JSON.parse(document.getElementById('wall-data').textContent).forEach(function (d) {
+            if (d.s === 'insights') return;
+            d.i.forEach(function (p) { if (!/ins-tile|book-2/.test(p[0])) pics.push(p[0]); });
+        });
+    } catch (e) {}
+    /* shuffle lightly so projects alternate */
+    var order = [];
+    for (var r = 0; r < 3; r++) for (var j = r; j < pics.length; j += 3) order.push(pics[j]);
+    pics = order.slice(0, 22);
+    pics.forEach(function (src) { var im = new Image(); im.src = src; });
+    var cards = [], step = 0, done = false, STEPS = pics.length, DEPTH = 7;
+    var timer = null;
+
+    function layout() {
+        var m = Math.min(window.innerWidth, window.innerHeight * 1.4);
+        var t = Math.min(1, step / STEPS);
+        var small = window.innerWidth < 900;
+        var S = m * ((small ? 0.16 : 0.07) + (small ? 0.36 : 0.17) * (1 - Math.pow(1 - t, 2)));     /* the top card grows */
+        var y = -S / 2;
+        for (var i = 0; i < cards.length; i++) {
+            var c = cards[i], w, h;
+            if (i === 0) { w = S; h = S; }
+            else { w = S * Math.max(0.3, 0.8 - 0.075 * i); h = S * 0.15 * Math.pow(0.68, i - 1); }
+            c.style.width = w + 'px'; c.style.height = h + 'px';
+            c.style.transform = 'translate(' + (-w / 2) + 'px,' + y + 'px)';
+            c.style.zIndex = 100 - i;
+            c.style.opacity = i >= DEPTH ? 0 : 1;
+            y += h;
+        }
+        while (cards.length > DEPTH + 1) { var old = cards.pop(); old.remove(); }
+    }
+    function deal() {
+        if (done) return;
+        if (step >= STEPS) { clearInterval(timer); setTimeout(finish, 450); return; }
+        var c = document.createElement('div');
+        c.className = 'cx-card';
+        c.style.backgroundImage = 'url("' + pics[step] + '")';
+        stage.appendChild(c);
+        cards.unshift(c);
+        step++;
+        layout();
+    }
+    function finish() {
+        if (done) return;
+        done = true;
+        clearInterval(timer);
+        try { sessionStorage.setItem('jg-cx', 'seen'); } catch (e) {}
+        box.classList.add('is-out');
+        document.documentElement.classList.remove('intro-on');
+        setTimeout(function () { if (box.parentNode) box.parentNode.removeChild(box); }, 1000);
+    }
+    setTimeout(function () { box.classList.add('is-on'); }, 60);
+    deal();
+    timer = setInterval(deal, 125);
+    window.addEventListener('resize', layout);
+    box.addEventListener('click', finish);
+    window.addEventListener('wheel', finish, { once: true, passive: true });
+    window.addEventListener('keydown', finish, { once: true });
+    window.addEventListener('touchmove', finish, { once: true, passive: true });
+    setTimeout(finish, 6000);   /* never trap anyone */
+})();
