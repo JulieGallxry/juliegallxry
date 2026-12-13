@@ -653,3 +653,36 @@
     window.addEventListener('resize', function () { fit(false); });
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { fit(true); });
 })();
+
+/* Project pages: fit the big title to the width of the page */
+(function () {
+    var t = document.querySelector('.js-pj-title');
+    if (!t) return;
+    var inner = document.createElement('span');
+    inner.className = 'pj-title__in';
+    while (t.firstChild) inner.appendChild(t.firstChild);
+    t.appendChild(inner);
+    var lastW = 0;
+    function fit() {
+        var w = window.innerWidth;
+        if (w === lastW) return;
+        lastW = w;
+        t.style.fontSize = '';
+        var max = parseFloat(getComputedStyle(t).fontSize);
+        var avail = t.clientWidth;
+        var hero = t.parentElement;
+        var maxH = hero.clientHeight * 0.62;
+        var size = max;
+        t.style.fontSize = size + 'px';
+        size = Math.max(24, size * Math.min(avail / inner.offsetWidth, maxH / inner.offsetHeight) * 0.98);
+        t.style.fontSize = size + 'px';
+        var guard = 40;
+        while (guard-- && (inner.offsetWidth > avail + 1 || inner.offsetHeight > maxH) && size > 24) {
+            size *= Math.min(0.97, avail / inner.offsetWidth, maxH / inner.offsetHeight);
+            t.style.fontSize = size + 'px';
+        }
+    }
+    fit();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { lastW = 0; fit(); });
+    window.addEventListener('resize', fit);
+})();
