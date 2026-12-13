@@ -812,14 +812,14 @@
 
     function mod(a, n) { return ((a % n) + n) % n; }
     function item(gc, gr) {
-        /* a skewed layout: going across steps 1 project, going down steps 3, so a
-           project only comes round again a few screens away. Its photo is picked so
-           the same picture never shows twice in one view (worked out for 11 projects
-           and a view up to 5 screens wide and 4 tall). */
-        var n = data.length, line = gc + 3 * gr;
+        /* a skewed layout: going across steps 1 project, going down steps 4, so a
+           project only comes round again 3-4 screens across and 1-2 rows down, and
+           look-alike projects (2 apart in the list) never touch. Its photo is picked
+           so the same picture never shows twice in one view. */
+        var n = data.length, line = gc + 4 * gr;
         var k = mod(line, n), lap = Math.floor(line / n);
         var d = data[k], L = d.i.length;
-        var v = mod(L === 3 ? gr + lap : gr, L);
+        var v = mod(-3 * gr - 2 * lap - gc, L);   /* checked: no photo repeats within 4 across x 2 down, or 2 across x 4 down */
         return { d: d, v: v, key: k + ':' + v };
     }
     function fill(cell, it) {
@@ -844,12 +844,11 @@
         wall.style.height = Math.max(420, window.innerHeight - (head ? head.offsetHeight : 0)) + 'px';
         W = wall.clientWidth; H = wall.clientHeight;
         phone = W < 900;
-        cw = phone ? W / 1.7 : Math.max(220, W / 4.3);   /* Phantom-like density, still never the same photo twice in view */
-        ch = cw * (phone ? 1.08 : 0.96);
+        /* whole-pixel screen sizes, so every seam lands on the same sub-pixel and the lines stay straight */
+        cw = Math.round(phone ? W / 1.7 : Math.max(220, W / 4.3));   /* Phantom-like density, still never the same photo twice in view */
+        ch = Math.round(cw * (phone ? 1.08 : 0.96));
         cols = Math.ceil(W / cw) + 3; rows = Math.ceil(H / ch) + 3;
         stage.innerHTML = ''; cells = [];
-        persp = phone ? 700 : Math.max(900, W * 0.8);
-        stage.style.perspective = persp + 'px';
         for (var r = 0; r < rows; r++) for (var c = 0; c < cols; c++) {
             var a = document.createElement('a');
             a.className = 'wall__cell';
@@ -867,7 +866,6 @@
            slid fully off one edge jumps to the other edge and takes new content there,
            so nothing on screen ever swaps (that swapping made Safari blink) */
         var spanX = cols * cw, spanY = rows * ch, x0 = -1.5 * cw, y0 = -1.5 * ch;
-        var curve = phone ? 0.6 : 1;
         for (var k = 0; k < cells.length; k++) {
             var cell = cells[k];
             var x = cell.gc * cw + ox, y = cell.gr * ch + oy;
@@ -876,11 +874,9 @@
             while (y < y0) { cell.gr += rows; y += spanY; }
             while (y >= y0 + spanY) { cell.gr -= rows; y -= spanY; }
             fill(cell, item(cell.gc, cell.gr));
-            /* curve: screens bend towards you at the edges, like the inside of a sphere */
-            var nx = (x + cw / 2 - W / 2) / (W / 2), ny = (y + ch / 2 - H / 2) / (H / 2);
-            var tz = Math.min(persp * 0.45, (nx * nx * 0.55 + ny * ny * 0.35) * cw * 0.45 * curve);
-            var ry = -nx * 24 * curve, rx = ny * 16 * curve;
-            cell.el.style.transform = 'translate3d(' + Math.round(x) + 'px,' + Math.round(y) + 'px,' + Math.round(tz) + 'px) rotateY(' + ry.toFixed(2) + 'deg) rotateX(' + rx.toFixed(2) + 'deg)';
+            /* a flat, straight grid; every screen shares the same sub-pixel offset, so the
+               whole wall glides as one piece instead of each screen snapping a pixel at a time */
+            cell.el.style.transform = 'translate3d(' + x.toFixed(2) + 'px,' + y.toFixed(2) + 'px,0)';
         }
     }
 
@@ -888,7 +884,7 @@
     wall.addEventListener('pointerdown', function (e) {
         if (e.button !== 0) return;
         if (e.target.closest && e.target.closest('.wall-sq')) return;   /* the colour squares move on their own */
-        drag = { x: e.clientX, y: e.clientY, ox: ox, oy: oy, id: e.pointerId };
+        drag = { x: e.clientX, y: e.clientY, ox: ox, oy: oy, tx: ox, ty: oy, id: e.pointerId };
         moved = 0; vx = vy = 0; lastT = performance.now();
         wall.classList.add('is-grabbing');
     });
@@ -896,10 +892,10 @@
         if (!drag || e.pointerId !== drag.id) return;
         var nx = drag.ox + (e.clientX - drag.x), ny = drag.oy + (e.clientY - drag.y);
         var now = performance.now(), dt = Math.max(1, now - lastT);
-        vx = (nx - ox) / dt * 16; vy = (ny - oy) / dt * 16; lastT = now;
+        vx = (nx - drag.tx) / dt * 16; vy = (ny - drag.ty) / dt * 16; lastT = now;
         moved = Math.max(moved, Math.abs(e.clientX - drag.x) + Math.abs(e.clientY - drag.y));
         if (moved > 6) { try { wall.setPointerCapture(e.pointerId); } catch (err) {} }
-        ox = nx; oy = ny; place();
+        drag.tx = nx; drag.ty = ny;   /* the wall eases towards the finger in tick(), so uneven pointer events don't judder */
     });
     function end() { if (!drag) return; drag = null; wall.classList.remove('is-grabbing'); }
     window.addEventListener('pointerup', end);
@@ -914,7 +910,10 @@
     }, { passive: false });
 
     function tick() {
-        if (!drag) {
+        if (drag) {
+            var dx = drag.tx - ox, dy = drag.ty - oy;
+            if (Math.abs(dx) > 0.01 || Math.abs(dy) > 0.01) { ox += dx * 0.45; oy += dy * 0.45; place(); }
+        } else {
             ox += vx; oy += vy;
             vx *= 0.92; vy *= 0.92;
             if (Math.abs(vx) < 0.02) vx = 0;

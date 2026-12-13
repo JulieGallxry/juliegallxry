@@ -1495,3 +1495,6 @@ html.intro-on, html.intro-on body { overflow: hidden; }
 .cx-card.d-c { background: #66d776; }
 .cx-card.d-c::before { inset: 16.5%; background: #e66d97; }
 .cx-card.d-c::after { inset: 35%; background: #2d6668; }
+/* flat, straight wall that glides smoothly */
+.wall__stage { perspective: none; }
+.wall__cell { will-change: transform; }
