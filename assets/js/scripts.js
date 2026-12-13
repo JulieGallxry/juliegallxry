@@ -525,33 +525,58 @@
     });
 })();
 
-/* ---------- Homepage showreel: work pops up on the blue band ------------ */
+/* ---------- Homepage showreel (MUDA-style pile) ---------------------------
+   New work drops onto a pile near the centre every second. Older photos sink
+   back (shrinking towards the middle) and the whole pile leans towards the
+   cursor, the newest layers moving most. Photos someone drags stay put. */
 (function () {
     var stage = document.querySelector('.js-reel');
     if (!stage) return;
     var pics = [].slice.call(stage.querySelectorAll('.mh__pic'));
     var nameEl = document.querySelector('.js-reel-name');
     var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    var i = 0, z = 1, MAX = 7, shown = [], paused = 0;
-    /* a photo someone has moved stays where they put it; the reel pauses while they play */
-    stage.addEventListener('pointerdown', function () { paused = Date.now() + 2500; });
+    var SPEED = 1000, MAX = 8;
+    var i = 0, z = 1, shown = [], paused = 0;
+    var mx = 0, my = 0, ex = 0, ey = 0;              /* cursor target and eased value, -1…1 */
+    function parked(img) { return !!(img.__parked || img.style.translate); }
+    /* grabbing a photo parks it: it stops sinking so it stays exactly where it's dropped */
+    stage.addEventListener('pointerdown', function (e) {
+        paused = Date.now() + 2500;
+        var img = e.target.closest && e.target.closest('.mh__pic');
+        if (img) img.__parked = true;
+    });
+    /* a click without a drag lets the photo carry on sinking */
+    stage.addEventListener('pointerup', function (e) {
+        var img = e.target.closest && e.target.closest('.mh__pic');
+        if (img && !img.style.translate) img.__parked = false;
+    });
     function place(img) {
         var W = stage.clientWidth, H = stage.clientHeight;
         var k = parseFloat(img.getAttribute('data-scale')) || 1;   /* some photos are set to show smaller */
-        var h = H * (0.42 + Math.random() * 0.5) * k;             /* 42–92% of the band */
+        var h = H * (0.5 + Math.random() * 0.38) * k;               /* 50–88% of the band */
         var ratio = (img.naturalWidth && img.naturalHeight) ? img.naturalWidth / img.naturalHeight : 1.4;
-        var w = Math.min(h * ratio, W * 0.55); h = w / ratio;
+        var w = Math.min(h * ratio, W * 0.62); h = w / ratio;
+        /* land near the middle, like a pile */
+        var left = (W - w) / 2 + (Math.random() - 0.5) * W * 0.42;
+        var top = (H - h) / 2 + (Math.random() - 0.5) * H * 0.36;
+        left = Math.max(-w * 0.08, Math.min(W - w * 0.92, left));
+        top = Math.max(-h * 0.06, Math.min(H - h * 0.94, top));
         img.style.width = w + 'px';
-        img.style.left = Math.random() * Math.max(0, W - w) + 'px';
-        img.style.top = Math.random() * Math.max(0, H - h) + 'px';
+        img.style.left = left + 'px';
+        img.style.top = top + 'px';
+        /* shrink towards the centre of the band */
+        img.style.transformOrigin = (W / 2 - left) + 'px ' + (H / 2 - top) + 'px';
+        img.style.transform = '';
         img.style.zIndex = ++z;
+        img.__born = performance.now();
+        img.__parked = false;
     }
     function show(force) {
         if (!force && (Date.now() < paused || window.jgMotionOff)) return;
         var img = null;
         for (var t = 0; t < pics.length && !img; t++) {
             var cand = pics[i % pics.length]; i++;
-            if (!(cand.style.translate && cand.classList.contains('is-on'))) img = cand;   /* skip photos someone parked */
+            if (!(parked(cand) && cand.classList.contains('is-on'))) img = cand;   /* skip photos someone parked */
         }
         if (!img) return;
         img.style.translate = '';
@@ -559,21 +584,52 @@
         var go = function () {
             place(img); img.classList.add('is-on');
             if (nameEl) nameEl.textContent = img.getAttribute('data-name');
+            shown = shown.filter(function (s) { return s !== img; });
             shown.push(img);
             while (shown.length > MAX) {
                 var old = shown.shift();
-                if (old.style.translate) continue;      /* moved photos stay */
+                if (parked(old)) continue;           /* moved photos stay */
                 old.classList.remove('is-on');
+                old.style.transform = '';
             }
         };
         if (img.complete && img.naturalWidth) go(); else img.addEventListener('load', go, { once: true });
     }
-    /* with motion off or reduced, lay out a still collage instead of an empty band */
+    /* with motion off or reduced, lay out a still pile instead of an empty band */
     for (var k = 0; k < 4; k++) show(true);
     if (reduce) return;
-    var timer = setInterval(show, 1800);
+
+    var band = stage.closest('.mh') || stage;
+    band.addEventListener('pointermove', function (e) {
+        if (e.pointerType === 'touch') return;
+        var r = band.getBoundingClientRect();
+        mx = ((e.clientX - r.left) / r.width - 0.5) * 2;
+        my = ((e.clientY - r.top) / r.height - 0.5) * 2;
+    });
+    band.addEventListener('pointerleave', function () { mx = 0; my = 0; });
+
+    function frame(now) {
+        if (!window.jgMotionOff) {
+            ex += (mx - ex) * 0.08; ey += (my - ey) * 0.08;
+            var n = shown.length;
+            for (var j = 0; j < n; j++) {
+                var img = shown[j];
+                if (parked(img) || !img.classList.contains('is-on')) continue;
+                var depth = n - 1 - j;                         /* 0 = newest, on top */
+                var age = (now - (img.__born || now)) / 1000;
+                var sc = Math.min(1, Math.max(0.7, 1 - age * 0.04));        /* sinks back slowly */
+                var f = 1 / (1 + depth * 0.45);                /* top layers lean the most */
+                img.style.transform = 'translate3d(' + (ex * 46 * f).toFixed(1) + 'px,' + (ey * 30 * f).toFixed(1) + 'px,0) scale(' + sc.toFixed(4) + ')';
+            }
+        }
+        requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+
+    var timer = setInterval(show, SPEED);
     document.addEventListener('visibilitychange', function () {
-        if (document.hidden) clearInterval(timer); else timer = setInterval(show, 1800);
+        clearInterval(timer);
+        if (!document.hidden) timer = setInterval(show, SPEED);
     });
 })();
 

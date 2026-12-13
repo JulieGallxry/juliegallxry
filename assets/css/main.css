@@ -527,7 +527,7 @@ body { padding-bottom: calc(96 * var(--u)); }
 .mh__stamp { display: flex; flex-direction: column; margin-top: calc(18 * var(--u)) !important; font-family: var(--f-thermal); font-size: calc(11.5 * var(--u)); line-height: 1.5; letter-spacing: 0.03em; text-transform: uppercase; color: #9a9a9a; }
 .pos__btns { display: flex; gap: calc(16 * var(--u)); margin: calc(-60 * var(--u)) calc(var(--gx) + 40 * var(--u)) calc(110 * var(--u)); }
 .mh__pic { position: absolute; display: block; height: auto; max-width: none; opacity: 0; box-shadow: 0 calc(10 * var(--u)) calc(36 * var(--u)) rgba(0, 0, 0, 0.16); }
-.mh__pic.is-on { opacity: 1; }
+.mh__pic.is-on { opacity: 1; will-change: transform; }
 .mh__pic:not(.is-on) { pointer-events: none; }
 .mh__hint { margin-top: calc(18 * var(--u)) !important; font-family: var(--f-thermal); font-size: calc(12 * var(--u)); letter-spacing: 0.04em; text-transform: uppercase; color: #a0a0a0; }
 .mh-sq { position: absolute; z-index: 2000; display: block; background: var(--c); }
