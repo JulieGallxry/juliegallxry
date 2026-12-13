@@ -1527,3 +1527,5 @@ html.intro-on, html.intro-on body { overflow: hidden; }
 .home .wall { height: 100svh; }   /* JS sets the full window height; the header floats on top */
 /* intro: the side words just fade, no stretching */
 .cx-intro.is-fading .cx-intro__side { transform: none; }
+/* homepage clocks side by side, not stacked */
+.home-template .ph-clock { flex-direction: row; gap: 22px; }
