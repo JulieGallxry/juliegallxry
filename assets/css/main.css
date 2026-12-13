@@ -512,7 +512,7 @@ body { padding-bottom: calc(96 * var(--u)); }
 
 /* the menu sits on the white band on the homepage */
 .mh { --band: #ffffff; position: relative; height: calc(560 * var(--u)); overflow: hidden; background: var(--band); }
-.mh__stage { position: absolute; top: calc(24 * var(--u)); bottom: calc(56 * var(--u)); left: calc(var(--gx) + 380 * var(--u)); right: calc(var(--gx) + 380 * var(--u)); }
+.mh__stage { position: absolute; top: calc(24 * var(--u)); bottom: calc(130 * var(--u)); left: calc(var(--gx) + 380 * var(--u)); right: calc(var(--gx) + 380 * var(--u)); }
 /* Adam Ho-style particulars on the left of the band */
 .mh__info { position: absolute; z-index: 2; left: calc(var(--gx) + 40 * var(--u)); top: calc(28 * var(--u)); width: calc(300 * var(--u)); }
 .mh__info p { margin: 0; }
@@ -543,7 +543,7 @@ body { padding-bottom: calc(96 * var(--u)); }
 .mh-tick:hover .mh-tick__run, .motion-off .mh-tick__run { animation-play-state: paused; }
 @keyframes mh-tick { to { transform: translateX(-50%); } }
 @media (prefers-reduced-motion: reduce) { .mh-tick__run { animation: none; } }
-.mh__now { position: absolute; left: calc(var(--gx) + 40 * var(--u)); bottom: calc(18 * var(--u)); margin: 0; font-family: var(--f-thermal); font-size: calc(12 * var(--u)); letter-spacing: 0.04em; text-transform: uppercase; color: #8a8a8a; }
+.mh__now { position: absolute; left: calc(var(--gx) + 40 * var(--u)); bottom: calc(96 * var(--u)); margin: 0; font-family: var(--f-thermal); font-size: calc(12 * var(--u)); letter-spacing: 0.04em; text-transform: uppercase; color: #8a8a8a; }
 .mh__now b { margin-left: calc(8 * var(--u)); padding: calc(1 * var(--u)) calc(5 * var(--u)); background: var(--yellow); color: var(--ink); font-weight: 400; }
 
 .ix { padding: calc(56 * var(--u)) calc(var(--gx) + 40 * var(--u)) calc(110 * var(--u)); }
