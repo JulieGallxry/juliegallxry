@@ -1187,3 +1187,16 @@ body { padding-bottom: calc(96 * var(--u)); }
 .ab-hero__title, .ab-big, .ab-split__title, .ab-stat__num { color: var(--ink); }
 .ab-split__half:hover .ab-split__title { color: var(--blue); }
 
+
+/* ---------- Homepage on phones: bigger pile, squares back, nothing under the menu ---------- */
+@media (max-width: 899px) {
+    .home .mh { padding-bottom: 118px; }
+    .home .mh__stage { margin: 10px 0 0; min-height: 300px; }
+    .home .mh__now { bottom: 84px; }
+    .home .mh-sq { display: block; z-index: 1; }
+    .home .mh-sq--1 { left: 18px; right: auto; top: auto; bottom: 150px; width: 30px; height: 30px; }
+    .home .mh-sq--2 { right: 24px; left: auto; top: 92px; width: 18px; height: 18px; }
+    .home .mh-sq--5 { right: 16px; left: auto; top: auto; bottom: 210px; width: 24px; height: 24px; }
+    .home .mh-sq--7 { left: 64px; right: auto; top: auto; bottom: 128px; width: 22px; height: 22px; }
+    .home .mh-sq--7 i { inset: 28%; }
+}

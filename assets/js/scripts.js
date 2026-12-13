@@ -553,12 +553,13 @@
     function place(img) {
         var W = stage.clientWidth, H = stage.clientHeight;
         var k = parseFloat(img.getAttribute('data-scale')) || 1;   /* some photos are set to show smaller */
-        var h = H * (0.5 + Math.random() * 0.38) * k;               /* 50–88% of the band */
+        var phone = W < 600;
+        var h = H * (phone ? 0.32 + Math.random() * 0.22 : 0.5 + Math.random() * 0.38) * k;
         var ratio = (img.naturalWidth && img.naturalHeight) ? img.naturalWidth / img.naturalHeight : 1.4;
-        var w = Math.min(h * ratio, W * 0.62); h = w / ratio;
-        /* land near the middle, like a pile */
-        var left = (W - w) / 2 + (Math.random() - 0.5) * W * 0.42;
-        var top = (H - h) / 2 + (Math.random() - 0.5) * H * 0.36;
+        var w = Math.min(h * ratio, W * (phone ? 0.86 : 0.62) * k); h = w / ratio;
+        /* land near the middle, like a pile (on a tall phone screen it spreads up and down) */
+        var left = (W - w) / 2 + (Math.random() - 0.5) * W * (phone ? 0.16 : 0.42);
+        var top = (H - h) / 2 + (Math.random() - 0.5) * H * (phone ? 0.42 : 0.36);
         left = Math.max(-w * 0.08, Math.min(W - w * 0.92, left));
         top = Math.max(-h * 0.06, Math.min(H - h * 0.94, top));
         img.style.width = w + 'px';
@@ -600,16 +601,24 @@
     if (reduce) return;
 
     var band = stage.closest('.mh') || stage;
+    var hovering = false;    /* a real cursor is over the band */
     band.addEventListener('pointermove', function (e) {
         if (e.pointerType === 'touch') return;
+        hovering = true;
         var r = band.getBoundingClientRect();
         mx = ((e.clientX - r.left) / r.width - 0.5) * 2;
         my = ((e.clientY - r.top) / r.height - 0.5) * 2;
     });
-    band.addEventListener('pointerleave', function () { mx = 0; my = 0; });
+    band.addEventListener('pointerleave', function () { hovering = false; });
 
     function frame(now) {
         if (!window.jgMotionOff) {
+            /* no cursor (phones, or the mouse is elsewhere): the pile sways gently on its own */
+            if (!hovering) {
+                var t = now / 1000;
+                mx = Math.sin(t * 0.55) * 0.75 + Math.sin(t * 0.21) * 0.25;
+                my = Math.sin(t * 0.37 + 1.3) * 0.6;
+            }
             ex += (mx - ex) * 0.08; ey += (my - ey) * 0.08;
             var n = shown.length;
             for (var j = 0; j < n; j++) {
