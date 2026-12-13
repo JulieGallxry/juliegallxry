@@ -442,6 +442,8 @@
             var samePath = u.pathname.replace(/\/+$/, '/') === path;
             /* on the homepage, Work is "you are here" unless you've jumped to Contact */
             var here = samePath && (u.hash ? (u.hash === location.hash || (u.hash === '#work' && location.hash !== '#contact')) : !location.hash);
+            /* project pages count as Work */
+            if (!here && document.querySelector('.pj') && u.pathname.replace(/\/+$/, '/') === '/work/') here = true;
             if (here) { a.setAttribute('aria-current', 'page'); current = a; } else a.removeAttribute('aria-current');
         });
         moveTo(current);
@@ -492,7 +494,7 @@
 
 /* ---------- Homepage: rows / list view and the Filter button -------------- */
 (function () {
-    var work = document.querySelector('.work');
+    var work = document.querySelector('.wk-grid') || document.querySelector('.work');
     var views = document.querySelectorAll('.js-view');
     Array.prototype.forEach.call(views, function (btn) {
         btn.addEventListener('click', function () {
@@ -509,7 +511,7 @@
         if (open) menu.removeAttribute('hidden'); else menu.setAttribute('hidden', '');
         fbtn.setAttribute('aria-expanded', open ? 'true' : 'false');
     });
-    var chips = menu.querySelectorAll('.ph-chip'), feats = document.querySelectorAll('.feat');
+    var chips = menu.querySelectorAll('.ph-chip'), feats = document.querySelectorAll('.feat, .wk-card');
     Array.prototype.forEach.call(chips, function (chip) {
         chip.addEventListener('click', function () {
             var cat = chip.getAttribute('data-cat');
