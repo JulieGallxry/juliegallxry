@@ -1534,3 +1534,5 @@ html.intro-on, html.intro-on body { overflow: hidden; }
 /* header button in Julie's blue */
 .home-template .ph-talk { background: var(--blue); color: #fff; }
 .home-template .ph-talk:hover { background: var(--blue); color: #fff; transform: scale(1.04); }
+/* even line lengths in the header description, never one word left alone */
+.ph-blurb { text-wrap: balance; }

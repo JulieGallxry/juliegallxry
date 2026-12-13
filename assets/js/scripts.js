@@ -1108,6 +1108,11 @@
 (function () {
     var dock = document.querySelector('.ph-dock'), blurb = document.querySelector('.ph-blurb');
     if (!dock || !blurb) return;
+    /* no widows: the last two words always stay together */
+    (function () {
+        var t = blurb.innerHTML.replace(/\s+$/, ''), i = t.lastIndexOf(' ');
+        if (i > 0) blurb.innerHTML = t.slice(0, i) + '&nbsp;' + t.slice(i + 1);
+    })();
     function align() {
         blurb.style.left = ''; blurb.style.width = ''; blurb.style.maxWidth = '';
         if (getComputedStyle(blurb).display === 'none') return;
