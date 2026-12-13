@@ -1177,3 +1177,13 @@ body { padding-bottom: calc(96 * var(--u)); }
 }
 
 .ix__btn--ink { background: var(--ink); color: #fff; }
+
+/* About page titles use the heavy project-page face (Inter ExtraBold, tight) */
+.ab-hero__title, .ab-big, .ab-split__title, .ab-stat__num {
+    font-family: var(--font); font-weight: 800; letter-spacing: -0.055em;
+}
+.ab-hero__title { line-height: 0.86; }
+/* …and in black, like the portfolio titles */
+.ab-hero__title, .ab-big, .ab-split__title, .ab-stat__num { color: var(--ink); }
+.ab-split__half:hover .ab-split__title { color: var(--blue); }
+
