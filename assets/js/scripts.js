@@ -1049,18 +1049,21 @@
             var c = document.createElement('div');
             c.className = 'cx-card';
             paint(c, last[i]);
-            put(c, 0, 0, S0, S0 * 0.1, 0);
+            put(c, 0, 0, S0 * 0.3, S0 * 0.3, 0);
             stage.insertBefore(c, stage.firstChild);
             cards.push(c);                         /* cards[0] = newest … cards[n] = oldest */
         }
         requestAnimationFrame(function () { requestAnimationFrame(function () {
-            var S1 = S0 * 2, y = -S1 / 2 - S0 * 0.4;
-            put(main, 0, y, S1, S1, 1);
-            var top = y + S1 / 2;
+            /* the newest square grows; the earlier ones line up underneath as smaller and smaller squares */
+            var S1 = S0 * 2, gap = S0 * 0.08, sz = [], tot = S1;
+            for (var i = 1; i < cards.length; i++) { sz[i] = S1 * 0.42 * Math.pow(0.72, i - 1); tot += gap + sz[i]; }
+            var top = -tot / 2;
+            put(main, 0, top + S1 / 2, S1, S1, 1);
+            top += S1;
             for (var i = 1; i < cards.length; i++) {
-                var h = S1 * 0.15 * Math.pow(0.7, i - 1), w = S1 * Math.max(0.35, 0.82 - 0.08 * i);
-                put(cards[i], 0, top + h / 2, w, h, 1);
-                top += h;
+                top += gap;
+                put(cards[i], 0, top + sz[i] / 2, sz[i], sz[i], 1);
+                top += sz[i];
             }
         }); });
     }
@@ -1085,7 +1088,7 @@
         if (done) return;
         done = true;
         clearInterval(flick); timers.forEach(clearTimeout);
-        try { sessionStorage.setItem('jg-cx', 'seen'); } catch (e) {}
+        try { localStorage.setItem('jg-cx-at', String(Date.now())); } catch (e) {}
         box.classList.add('is-out');
         document.documentElement.classList.remove('intro-on');
         setTimeout(function () { if (box.parentNode) box.parentNode.removeChild(box); }, 900);
@@ -1098,5 +1101,5 @@
     box.addEventListener('click', finish);
     window.addEventListener('wheel', finish, { once: true, passive: true });
     window.addEventListener('keydown', finish, { once: true });
-    window.addEventListener('touchmove', finish, { once: true, passive: true });
+    /* on phones only a tap skips it, so touching the screen while it loads doesn't hide it */
 })();

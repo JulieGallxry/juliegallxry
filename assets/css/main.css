@@ -1525,3 +1525,5 @@ html.intro-on, html.intro-on body { overflow: hidden; }
 .home-template .ph-talk { background: #fff; color: #000; }
 .home-template .ph-talk:hover { background: #fff; color: #000; transform: scale(1.04); }
 .home .wall { height: 100svh; }   /* JS sets the full window height; the header floats on top */
+/* intro: the side words just fade, no stretching */
+.cx-intro.is-fading .cx-intro__side { transform: none; }
