@@ -992,20 +992,12 @@
     var box = document.getElementById('cx-intro');
     if (!box) return;
     var stage = box.querySelector('.js-cx-stack');
+    /* Julie's colour squares instead of photos */
+    /* Julie's three nested-square designs (a, b, c) and the homepage squares */
+    var SW = ['a', 'var(--yellow)', 'b', 'var(--pink)', 'c', 'two', 'var(--blue)'];   /* ends on her blue */
     var pics = [];
-    try {
-        /* only the strongest shots: no Insights (social media) and none of the extra crops */
-        JSON.parse(document.getElementById('wall-data').textContent).forEach(function (d) {
-            if (d.s === 'insights') return;
-            d.i.forEach(function (p) { if (!/ins-tile|book-2/.test(p[0])) pics.push(p[0]); });
-        });
-    } catch (e) {}
-    var order = [];
-    for (var r = 0; r < 3; r++) for (var j = r; j < pics.length; j += 3) order.push(pics[j]);
-    pics = order.slice(0, 16);
-    pics.forEach(function (src) { var im = new Image(); im.src = src; });
-
-    var COL = 8;                                     /* how many squares line up at the end */
+    for (var r = 0; r < 2; r++) SW.forEach(function (c) { pics.push(c); });
+    var COL = 7;                                     /* how many squares line up at the end */
     var done = false, timers = [], flick = null, k = 0;
     var W, H, S0;
     function sizes() {
@@ -1023,21 +1015,27 @@
     main.className = 'cx-card is-main';
     stage.appendChild(main);
     put(main, 0, 0, S0, S0, 1);
-    function flickNext() { main.style.backgroundImage = 'url("' + pics[k % pics.length] + '")'; k++; }
+    function paint(el, c) {
+        el.classList.remove('is-two', 'd-a', 'd-b', 'd-c');
+        if (c === 'two') { el.classList.add('is-two'); el.style.background = 'var(--chip)'; }
+        else if (c.length === 1) { el.classList.add('d-' + c); el.style.background = ''; }
+        else el.style.background = c;
+    }
+    function flickNext() { paint(main, pics[k % pics.length]); k++; }
     flickNext();
-    flick = setInterval(function () { if (k < pics.length) flickNext(); }, 110);
+    flick = setInterval(function () { if (k < pics.length) flickNext(); }, 120);
 
     /* the last COL photos become the stack / column */
     var cards = [];
     function phaseStack() {
         clearInterval(flick);
         var last = pics.slice(Math.max(0, k - COL), k);   /* oldest … newest (newest is on show) */
-        main.style.backgroundImage = 'url("' + last[last.length - 1] + '")';
+        paint(main, last[last.length - 1]);
         cards = [main];
         for (var i = last.length - 2; i >= 0; i--) {
             var c = document.createElement('div');
             c.className = 'cx-card';
-            c.style.backgroundImage = 'url("' + last[i] + '")';
+            paint(c, last[i]);
             put(c, 0, 0, S0, S0 * 0.1, 0);
             stage.insertBefore(c, stage.firstChild);
             cards.push(c);                         /* cards[0] = newest … cards[n] = oldest */

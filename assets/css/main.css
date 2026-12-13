@@ -1480,3 +1480,18 @@ html.intro-on, html.intro-on body { overflow: hidden; }
     .cx-intro__side--l { left: 14px; } .cx-intro__side--r { right: 14px; }
     .cx-intro__tag { font-size: 12px; bottom: 4vh; }
 }
+/* intro with colour squares: sharp corners like the site's squares; the two-tone one has its inner square */
+.cx-card { border-radius: 0; }
+.cx-card.is-two::after { content: ""; position: absolute; inset: 28%; background: var(--chip-in); }
+/* intro squares: Julie's three nested designs */
+.cx-card.d-a, .cx-card.d-b, .cx-card.d-c { overflow: hidden; }
+.cx-card.d-a::before, .cx-card.d-a::after, .cx-card.d-b::before, .cx-card.d-b::after, .cx-card.d-c::before, .cx-card.d-c::after { content: ""; position: absolute; }
+.cx-card.d-a { background: #3a4fea; }
+.cx-card.d-a::before { inset: 16.5%; background: #ad7230; }
+.cx-card.d-a::after { inset: 25%; background: #ffff5c; }
+.cx-card.d-b { background: repeating-linear-gradient(180deg, #ad4b24 0 11.11%, #ec6f4c 11.11% 22.22%); }
+.cx-card.d-b::before { inset: 25%; background: #efe6d0; }
+.cx-card.d-b::after { inset: 35%; background: #e0dc48; }
+.cx-card.d-c { background: #66d776; }
+.cx-card.d-c::before { inset: 16.5%; background: #e66d97; }
+.cx-card.d-c::after { inset: 35%; background: #2d6668; }
