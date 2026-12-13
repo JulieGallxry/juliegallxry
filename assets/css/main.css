@@ -1215,3 +1215,10 @@ body { padding-bottom: calc(96 * var(--u)); }
     .home .mh-sq--2 { top: 96px; right: 22px; }
     .home .mh-sq--1 { bottom: 132px; left: auto; right: 22px; width: 22px; height: 22px; }
 }
+
+/* phones: full-screen flipbook — each photo fills the area edge to edge */
+@media (max-width: 899px) {
+    .home .mh__stage.is-flip { margin: 16px 0 0; cursor: pointer; }
+    .mh__stage.is-flip .mh__pic { object-fit: cover; box-shadow: none; }
+    .home .mh-sq { display: none; }
+}
