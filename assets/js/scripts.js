@@ -104,7 +104,7 @@
         }
         function update(target) {
             var el = target && target.closest ? target : null;
-            cur.classList.toggle('is-inverted', !!(el && el.closest('.footer')));
+            cur.classList.toggle('is-inverted', !!(el && el.closest('.footer, .wall')));
             var canDrag = root.classList.contains('can-drag') && !!(el && el.closest('.js-drag')) && !(el && el.closest(LINKS));
             var wantBubble = canDrag && !root.classList.contains('is-dragging') && !dragLearned;
             if (!wantBubble) {
@@ -858,23 +858,26 @@
                 '<span class="wall__img"><img alt="" draggable="false" decoding="async"></span>' +
                 '<span class="wall__bot"><span class="wall__num"></span></span>';
             stage.appendChild(a);
-            cells.push({ el: a, c: c, r: r, key: null });
+            cells.push({ el: a, gc: c - 1 - Math.floor(ox / cw), gr: r - 1 - Math.floor(oy / ch), key: null });
         }
         place();
     }
     function place() {
-        var sx = mod(ox, cw), sy = mod(oy, ch);
-        var bc = Math.floor(ox / cw), br = Math.floor(oy / ch);
+        /* every screen keeps its own spot on the endless grid; only a screen that has
+           slid fully off one edge jumps to the other edge and takes new content there,
+           so nothing on screen ever swaps (that swapping made Safari blink) */
+        var spanX = cols * cw, spanY = rows * ch, x0 = -1.5 * cw, y0 = -1.5 * ch;
         var curve = phone ? 0.6 : 1;
         for (var k = 0; k < cells.length; k++) {
             var cell = cells[k];
-            var x = (cell.c - 1) * cw + sx, y = (cell.r - 1) * ch + sy;
-            fill(cell, item(cell.c - 1 - bc, cell.r - 1 - br));
+            var x = cell.gc * cw + ox, y = cell.gr * ch + oy;
+            while (x < x0) { cell.gc += cols; x += spanX; }
+            while (x >= x0 + spanX) { cell.gc -= cols; x -= spanX; }
+            while (y < y0) { cell.gr += rows; y += spanY; }
+            while (y >= y0 + spanY) { cell.gr -= rows; y -= spanY; }
+            fill(cell, item(cell.gc, cell.gr));
             /* curve: screens bend towards you at the edges, like the inside of a sphere */
             var nx = (x + cw / 2 - W / 2) / (W / 2), ny = (y + ch / 2 - H / 2) / (H / 2);
-            var far = Math.abs(nx) > 1.9 || Math.abs(ny) > 2.3;
-            cell.el.style.visibility = far ? 'hidden' : '';   /* off-screen screens would bend behind the camera */
-            if (far) continue;
             var tz = Math.min(persp * 0.45, (nx * nx * 0.55 + ny * ny * 0.35) * cw * 0.45 * curve);
             var ry = -nx * 24 * curve, rx = ny * 16 * curve;
             cell.el.style.transform = 'translate3d(' + Math.round(x) + 'px,' + Math.round(y) + 'px,' + Math.round(tz) + 'px) rotateY(' + ry.toFixed(2) + 'deg) rotateX(' + rx.toFixed(2) + 'deg)';
@@ -933,4 +936,49 @@
     resize();
     window.addEventListener('resize', resize);
     requestAnimationFrame(tick);
+})();
+
+/* ---------- Homepage: wall / list switch (bottom left, like Phantom) ------ */
+(function () {
+    var wall = document.querySelector('.js-wall'), list = document.getElementById('wall-list');
+    var dataEl = document.getElementById('wall-data');
+    var btns = document.querySelectorAll('.js-wall-view');
+    if (!wall || !list || !dataEl || !btns.length) return;
+    var data = JSON.parse(dataEl.textContent);
+    var esc = function (t) { var d = document.createElement('div'); d.textContent = t; return d.innerHTML; };
+    list.innerHTML = '<ol class="wall-list__rows">' + data.map(function (d) {
+        return '<li><a class="wall-list__row" href="/' + d.s + '/" data-img="' + d.i[0][0] + '">' +
+            '<span class="wall-list__num">' + d.n + '</span>' +
+            '<span class="wall-list__title">' + esc(d.t) + '</span>' +
+            '<span class="wall-list__tags">' + d.g.map(function (g) { return '<em>' + esc(g) + '</em>'; }).join('') + '</span>' +
+            '<span class="wall-list__go" aria-hidden="true">&rarr;</span></a></li>';
+    }).join('') + '</ol><img class="wall-list__peek" alt="" aria-hidden="true">';
+    /* hovering a row shows its photo next to the cursor */
+    var peek = list.querySelector('.wall-list__peek');
+    list.addEventListener('pointermove', function (e) {
+        var row = e.target.closest && e.target.closest('.wall-list__row');
+        if (!row || e.pointerType === 'touch') { peek.classList.remove('is-on'); return; }
+        if (peek.getAttribute('src') !== row.getAttribute('data-img')) peek.src = row.getAttribute('data-img');
+        var r = list.getBoundingClientRect();
+        peek.style.transform = 'translate(' + (e.clientX - r.left + 28) + 'px,' + (e.clientY - r.top + list.scrollTop - 110) + 'px)';
+        peek.classList.add('is-on');
+    });
+    list.addEventListener('pointerleave', function () { peek.classList.remove('is-on'); });
+
+    function set(view, save) {
+        var isList = view === 'list';
+        wall.classList.toggle('is-list', isList);
+        if (isList) list.removeAttribute('hidden'); else list.setAttribute('hidden', '');
+        Array.prototype.forEach.call(btns, function (b) {
+            var on = b.getAttribute('data-view') === view;
+            b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
+        });
+        if (save) { try { localStorage.setItem('jg-wall-view', view); } catch (e) {} }
+    }
+    Array.prototype.forEach.call(btns, function (b) {
+        b.addEventListener('click', function () { set(b.getAttribute('data-view'), true); });
+    });
+    var saved = null;
+    try { saved = localStorage.getItem('jg-wall-view'); } catch (e) {}
+    if (saved === 'list') set('list', false);
 })();

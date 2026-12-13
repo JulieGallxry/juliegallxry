@@ -1302,8 +1302,7 @@ html.intro-on, html.intro-on body { overflow: hidden; }
 /* ============================================================
    Homepage: Phantom-style wall of screens, in Julie's blue
    ============================================================ */
-.wall { position: relative; height: 100svh; min-height: 520px; overflow: hidden; background: var(--blue); touch-action: none; cursor: grab; -webkit-user-select: none; user-select: none; }
-.wall.is-grabbing { cursor: grabbing; }
+.wall { position: relative; height: 100svh; min-height: 520px; overflow: hidden; background: var(--blue); touch-action: none; -webkit-user-select: none; user-select: none; }
 .wall__stage { position: absolute; inset: 0; perspective-origin: 50% 50%; }
 .wall::after { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 2;
     background: radial-gradient(ellipse at 50% 50%, transparent 52%, rgba(6, 10, 90, 0.55) 100%); }
@@ -1418,3 +1417,40 @@ html.intro-on, html.intro-on body { overflow: hidden; }
 .wall__cell { -webkit-backface-visibility: hidden; backface-visibility: hidden; -webkit-transform-style: flat; transform-style: flat; }
 .wall__img img { -webkit-transform: translateZ(0); }
 .wall::after, .wall__hint, .wall-sq { -webkit-transform: translateZ(0); transform: translateZ(0); }
+/* on the wall: no hand or grab cursor, just the square (white so it shows on black) */
+.wall, .wall * { cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10'%3E%3Crect width='10' height='10' fill='%23fff' fill-opacity='0.9'/%3E%3C/svg%3E") 5 5, auto; }
+html.has-anim-cursor .wall, html.has-anim-cursor .wall * { cursor: none !important; }
+
+/* ---------- Homepage wall / list switch ---------- */
+.ph-view--dark { background: rgba(60, 60, 60, 0.75); }
+.ph-view--dark .ph-view__btn { color: #fff; }
+.ph-view--dark .ph-view__btn.is-on { background: #fff; color: var(--ink); }
+.home .wall__hint { left: calc(var(--gx) + 150 * var(--u)); bottom: calc(38 * var(--u)); }
+.wall.is-list .wall__stage, .wall.is-list .wall-sq, .wall.is-list .wall__hint { visibility: hidden; }
+.wall-list { position: absolute; inset: 0; z-index: 8; overflow-y: auto; background: #0b0b0b; color: #fff;
+    padding: calc(30 * var(--u)) calc(var(--gx) + 40 * var(--u)) calc(140 * var(--u)); -webkit-overflow-scrolling: touch; }
+.wall-list[hidden] { display: none; }
+.wall-list__rows { margin: 0; padding: 0; list-style: none; border-top: 1px solid rgba(255, 255, 255, 0.16); }
+.wall-list__row { display: grid; grid-template-columns: calc(60 * var(--u)) 1fr auto calc(40 * var(--u)); align-items: center; gap: calc(24 * var(--u));
+    padding: calc(18 * var(--u)) 0; border-bottom: 1px solid rgba(255, 255, 255, 0.16); color: #fff; text-decoration: none; }
+.wall-list__num { font-family: var(--f-thermal); font-size: 12px; opacity: 0.6; }
+.wall-list__title { font-size: calc(44 * var(--u)); font-weight: 600; line-height: 1; letter-spacing: -0.035em; transition: transform 0.35s cubic-bezier(.2,.7,.2,1), color 0.2s; }
+.wall-list__tags { display: flex; gap: 6px; }
+.wall-list__tags em { padding: 3px 8px; border-radius: 999px; background: rgba(255, 255, 255, 0.14); font-family: var(--f-thermal); font-size: 10px; font-style: normal; letter-spacing: 0.06em; text-transform: uppercase; white-space: nowrap; }
+.wall-list__go { justify-self: end; font-size: calc(22 * var(--u)); opacity: 0; transition: opacity 0.2s, transform 0.3s; transform: translateX(-6px); }
+.wall-list__row:hover .wall-list__title { transform: translateX(calc(14 * var(--u))); color: var(--yellow); }
+.wall-list__row:hover .wall-list__go { opacity: 1; transform: none; }
+.wall-list__peek { position: absolute; left: 0; top: 0; z-index: 9; width: calc(240 * var(--u)); height: calc(240 * var(--u)); object-fit: cover; pointer-events: none;
+    opacity: 0; transition: opacity 0.2s; box-shadow: 0 calc(16 * var(--u)) calc(40 * var(--u)) rgba(0, 0, 0, 0.5); }
+.wall-list__peek.is-on { opacity: 1; }
+@media (max-width: 899px) {
+    .home .ph-view--dark { display: flex; left: 16px; bottom: 78px; padding: 4px; }
+    .home .ph-view--dark .ph-view__btn { width: 36px; height: 36px; }
+    .home .ph-view--dark .ph-view__btn svg { width: 17px; height: 17px; }
+    .home .wall__hint { display: none; }
+    .wall-list { padding: 16px 16px 110px; }
+    .wall-list__row { grid-template-columns: 32px 1fr; gap: 6px 12px; padding: 14px 0; }
+    .wall-list__title { font-size: 26px; }
+    .wall-list__tags { grid-column: 2; }
+    .wall-list__go, .wall-list__peek { display: none; }
+}
