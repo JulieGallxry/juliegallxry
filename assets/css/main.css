@@ -1200,3 +1200,10 @@ body { padding-bottom: calc(96 * var(--u)); }
     .home .mh-sq--7 { left: 64px; right: auto; top: auto; bottom: 128px; width: 22px; height: 22px; }
     .home .mh-sq--7 i { inset: 28%; }
 }
+
+/* phones: the Motion switch is visible too, so a saved [OFF] can be turned back on */
+@media (max-width: 899px) {
+    .ph-head { grid-template-columns: auto 1fr auto; }
+    .ph-motion { display: inline-flex; grid-column: 2; justify-self: center; align-self: center; margin: 0; gap: 7px; font-size: 11px; }
+    .ph-motion__bars { width: 20px; height: 9px; }
+}

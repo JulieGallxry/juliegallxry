@@ -598,7 +598,15 @@
     }
     /* with motion off or reduced, lay out a still pile instead of an empty band */
     for (var k = 0; k < 4; k++) show(true);
-    if (reduce) return;
+    if (reduce) {
+        /* Reduce Motion is on (common on iPhones): new work still lands on the pile, but nothing sways or sinks */
+        var calm = setInterval(show, SPEED * 1.8);
+        document.addEventListener('visibilitychange', function () {
+            clearInterval(calm);
+            if (!document.hidden) calm = setInterval(show, SPEED * 1.8);
+        });
+        return;
+    }
 
     var band = stage.closest('.mh') || stage;
     var hovering = false;    /* a real cursor is over the band */
