@@ -819,7 +819,7 @@
         var n = data.length, line = gc + 4 * gr;
         var k = mod(line, n), lap = Math.floor(line / n);
         var d = data[k], L = d.i.length;
-        var v = mod(-3 * gr - 2 * lap - gc, L);   /* checked: no photo repeats within 4 across x 2 down, or 2 across x 4 down */
+        var v = mod(3 * gr + lap - 2 * gc, L);   /* searched for 12 projects: no photo repeats within 4 across x 2 down, or 2 across x 4 down */
         return { d: d, v: v, key: k + ':' + v };
     }
     function fill(cell, it) {
