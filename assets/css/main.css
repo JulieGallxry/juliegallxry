@@ -1304,7 +1304,7 @@ html.intro-on, html.intro-on body { overflow: hidden; }
    ============================================================ */
 .wall { position: relative; height: 100svh; min-height: 520px; overflow: hidden; background: var(--blue); touch-action: none; cursor: grab; -webkit-user-select: none; user-select: none; }
 .wall.is-grabbing { cursor: grabbing; }
-.wall__stage { position: absolute; inset: 0; perspective-origin: 50% 50%; transform-style: preserve-3d; }
+.wall__stage { position: absolute; inset: 0; perspective-origin: 50% 50%; }
 .wall::after { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 2;
     background: radial-gradient(ellipse at 50% 50%, transparent 52%, rgba(6, 10, 90, 0.55) 100%); }
 .wall__cell {
@@ -1411,3 +1411,10 @@ html.intro-on, html.intro-on body { overflow: hidden; }
 .wall__img { padding: 0; }
 .wall__img img { width: 66%; height: auto; max-width: none; max-height: 100%; aspect-ratio: 1 / 1; object-fit: cover; }
 @media (max-width: 899px) { .wall__img img { width: 70%; } }
+
+/* Safari: keep the bent screens in their own flat layer so they don't flicker
+   through the squares, labels or each other */
+.wall__stage { transform-style: flat; isolation: isolate; z-index: 0; }
+.wall__cell { -webkit-backface-visibility: hidden; backface-visibility: hidden; -webkit-transform-style: flat; transform-style: flat; }
+.wall__img img { -webkit-transform: translateZ(0); }
+.wall::after, .wall__hint, .wall-sq { -webkit-transform: translateZ(0); transform: translateZ(0); }

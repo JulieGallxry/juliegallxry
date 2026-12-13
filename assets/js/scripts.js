@@ -838,6 +838,8 @@
         a.querySelector('.wall__num').textContent = d.n;
     }
     var head = document.querySelector('.ph-head');
+    /* load every wall photo up front so screens never flash empty while dragging (Safari) */
+    data.forEach(function (d) { d.i.forEach(function (pic) { var im = new Image(); im.decoding = 'async'; im.src = pic[0]; }); });
     function build() {
         wall.style.height = Math.max(420, window.innerHeight - (head ? head.offsetHeight : 0)) + 'px';
         W = wall.clientWidth; H = wall.clientHeight;
@@ -875,7 +877,7 @@
             if (far) continue;
             var tz = Math.min(persp * 0.45, (nx * nx * 0.55 + ny * ny * 0.35) * cw * 0.45 * curve);
             var ry = -nx * 24 * curve, rx = ny * 16 * curve;
-            cell.el.style.transform = 'translate3d(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px,' + tz.toFixed(1) + 'px) rotateY(' + ry.toFixed(2) + 'deg) rotateX(' + rx.toFixed(2) + 'deg)';
+            cell.el.style.transform = 'translate3d(' + Math.round(x) + 'px,' + Math.round(y) + 'px,' + Math.round(tz) + 'px) rotateY(' + ry.toFixed(2) + 'deg) rotateX(' + rx.toFixed(2) + 'deg)';
         }
     }
 
@@ -915,8 +917,9 @@
             if (Math.abs(vx) < 0.02) vx = 0;
             if (Math.abs(vy) < 0.02) vy = 0;
             /* a slow idle drift, unless motion is off */
-            if (!reduce && !window.jgMotionOff && !vx && !vy) { ox -= 0.12; oy -= 0.08; }
-            place();
+            var idle = !vx && !vy;
+            if (!reduce && !window.jgMotionOff && idle) { ox -= 0.12; oy -= 0.08; idle = false; }
+            if (!idle) place();
         }
         requestAnimationFrame(tick);
     }
