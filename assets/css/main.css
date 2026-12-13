@@ -455,7 +455,7 @@ html.ab-js .ab .rv.is-in { opacity: 1; }
     padding: calc(22 * var(--u)) calc(var(--gx) + 40 * var(--u)) calc(18 * var(--u)); background: var(--paper);
 }
 .home-template .ph-head { background: var(--band, #fff); }
-.ph-logo { display: block; width: calc(96 * var(--u)); }
+.ph-logo { display: block; width: calc(150 * var(--u)); margin-top: calc(-6 * var(--u)); }
 .ph-logo img { display: block; width: 100%; height: auto; }
 .ph-logo:hover img { opacity: 0.7; }
 .ph-motion, .ph-blurb, .ph-clock { margin: 0; font-family: var(--f-thermal); font-size: calc(12 * var(--u)); line-height: 1.35; letter-spacing: 0.02em; text-transform: uppercase; color: var(--ink); }
@@ -528,7 +528,7 @@ body { padding-bottom: calc(96 * var(--u)); }
 .mh__pic { position: absolute; display: block; height: auto; max-width: none; opacity: 0; box-shadow: 0 calc(10 * var(--u)) calc(36 * var(--u)) rgba(0, 0, 0, 0.16); }
 .mh__pic.is-on { opacity: 1; }
 .mh__pic:not(.is-on) { pointer-events: none; }
-.mh__hint { margin-left: calc(20 * var(--u)); color: #b0b0b0; }
+.mh__hint { margin-top: calc(18 * var(--u)) !important; font-family: var(--f-thermal); font-size: calc(12 * var(--u)); letter-spacing: 0.04em; text-transform: uppercase; color: #a0a0a0; }
 .mh-sq { position: absolute; z-index: 2000; display: block; background: var(--c); }
 .mh-sq > i { position: absolute; inset: 28%; background: var(--c); }
 .mh-sq--1 { left: calc(var(--gx) + 60 * var(--u)); top: calc(380 * var(--u)); width: calc(64 * var(--u)); height: calc(64 * var(--u)); }
@@ -964,7 +964,7 @@ body { padding-bottom: calc(96 * var(--u)); }
 
     /* phantom header + dock on phones */
     .ph-head { grid-template-columns: auto 1fr; padding: 14px var(--m) 10px; column-gap: 12px; }
-    .ph-logo { width: 72px; }
+    .ph-logo { width: 104px; margin-top: -4px; }
     .ph-motion, .ph-blurb, .ph-clock { display: none; }
     .ph-talk { padding: 10px 18px; font-size: 15px; }
     .ph-dock { bottom: 14px; padding: 4px; }
