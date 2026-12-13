@@ -840,6 +840,7 @@
     var head = document.querySelector('.ph-head');
     /* load every wall photo up front so screens never flash empty while dragging (Safari) */
     data.forEach(function (d) { d.i.forEach(function (pic) { var im = new Image(); im.decoding = 'async'; im.src = pic[0]; }); });
+    var plane = null;
     function build() {
         wall.style.height = Math.max(420, window.innerHeight - (head ? head.offsetHeight : 0)) + 'px';
         W = wall.clientWidth; H = wall.clientHeight;
@@ -849,6 +850,9 @@
         ch = Math.round(cw * (phone ? 1.08 : 0.96));
         cols = Math.ceil(W / cw) + 3; rows = Math.ceil(H / ch) + 3;
         stage.innerHTML = ''; cells = [];
+        plane = document.createElement('div');
+        plane.className = 'wall__plane';
+        stage.appendChild(plane);
         for (var r = 0; r < rows; r++) for (var c = 0; c < cols; c++) {
             var a = document.createElement('a');
             a.className = 'wall__cell';
@@ -856,8 +860,8 @@
             a.innerHTML = '<span class="wall__top"><b class="wall__cat"></b><i class="wall__name"></i></span>' +
                 '<span class="wall__img"><img alt="" draggable="false" decoding="async"></span>' +
                 '<span class="wall__bot"><span class="wall__num"></span></span>';
-            stage.appendChild(a);
-            cells.push({ el: a, gc: c - 1 - Math.floor(ox / cw), gr: r - 1 - Math.floor(oy / ch), key: null });
+            plane.appendChild(a);
+            cells.push({ el: a, gc: c - 1 - Math.floor(ox / cw), gr: r - 1 - Math.floor(oy / ch), key: null, px: null, py: null });
         }
         place();
     }
@@ -873,31 +877,41 @@
             while (x >= x0 + spanX) { cell.gc -= cols; x -= spanX; }
             while (y < y0) { cell.gr += rows; y += spanY; }
             while (y >= y0 + spanY) { cell.gr -= rows; y -= spanY; }
-            fill(cell, item(cell.gc, cell.gr));
-            /* a flat, straight grid; every screen shares the same sub-pixel offset, so the
-               whole wall glides as one piece instead of each screen snapping a pixel at a time */
+            if (cell.px !== cell.gc || cell.py !== cell.gr) {   /* new content only when it wraps, off screen */
+                cell.px = cell.gc; cell.py = cell.gr;
+                fill(cell, item(cell.gc, cell.gr));
+            }
+            /* every screen shares the same sub-pixel offset, so the wall moves as one sheet */
             cell.el.style.transform = 'translate3d(' + x.toFixed(2) + 'px,' + y.toFixed(2) + 'px,0)';
         }
     }
 
-    /* drag with momentum */
+    /* Phantom-style motion: the finger, wheel and drift move a target; the wall glides
+       after it with time-based easing, and keeps coasting after you let go */
+    var tx = 0, ty = 0, samples = [];
     wall.addEventListener('pointerdown', function (e) {
         if (e.button !== 0) return;
-        if (e.target.closest && e.target.closest('.wall-sq')) return;   /* the colour squares move on their own */
-        drag = { x: e.clientX, y: e.clientY, ox: ox, oy: oy, tx: ox, ty: oy, id: e.pointerId };
-        moved = 0; vx = vy = 0; lastT = performance.now();
+        drag = { x: e.clientX, y: e.clientY, tx: tx, ty: ty, id: e.pointerId };
+        moved = 0; vx = vy = 0; samples = [[performance.now(), e.clientX, e.clientY]];
         wall.classList.add('is-grabbing');
     });
     window.addEventListener('pointermove', function (e) {
         if (!drag || e.pointerId !== drag.id) return;
-        var nx = drag.ox + (e.clientX - drag.x), ny = drag.oy + (e.clientY - drag.y);
-        var now = performance.now(), dt = Math.max(1, now - lastT);
-        vx = (nx - drag.tx) / dt * 16; vy = (ny - drag.ty) / dt * 16; lastT = now;
+        tx = drag.tx + (e.clientX - drag.x); ty = drag.ty + (e.clientY - drag.y);
+        var now = performance.now();
+        samples.push([now, e.clientX, e.clientY]);
+        while (samples.length > 2 && now - samples[0][0] > 100) samples.shift();
         moved = Math.max(moved, Math.abs(e.clientX - drag.x) + Math.abs(e.clientY - drag.y));
         if (moved > 6) { try { wall.setPointerCapture(e.pointerId); } catch (err) {} }
-        drag.tx = nx; drag.ty = ny;   /* the wall eases towards the finger in tick(), so uneven pointer events don't judder */
     });
-    function end() { if (!drag) return; drag = null; wall.classList.remove('is-grabbing'); }
+    function end() {
+        if (!drag) return;
+        /* fling speed from the last ~100ms of movement, in px per ms */
+        var a = samples[0], b = samples[samples.length - 1], dt = b ? b[0] - a[0] : 0;
+        if (dt > 0 && performance.now() - b[0] < 80) { vx = (b[1] - a[1]) / dt; vy = (b[2] - a[2]) / dt; }
+        var cap = 4; vx = Math.max(-cap, Math.min(cap, vx)); vy = Math.max(-cap, Math.min(cap, vy));
+        drag = null; wall.classList.remove('is-grabbing');
+    }
     window.addEventListener('pointerup', end);
     window.addEventListener('pointercancel', end);
     /* a drag is not a click */
@@ -906,26 +920,29 @@
     /* trackpad / mouse wheel explores the wall too */
     wall.addEventListener('wheel', function (e) {
         e.preventDefault();
-        vx -= e.deltaX * 0.35; vy -= e.deltaY * 0.35;
+        var k = e.deltaMode === 1 ? 30 : 1;
+        tx -= e.deltaX * k; ty -= e.deltaY * k;
     }, { passive: false });
 
-    function tick() {
-        if (drag) {
-            var dx = drag.tx - ox, dy = drag.ty - oy;
-            if (Math.abs(dx) > 0.01 || Math.abs(dy) > 0.01) { ox += dx * 0.45; oy += dy * 0.45; place(); }
-        } else {
-            ox += vx; oy += vy;
-            vx *= 0.92; vy *= 0.92;
-            if (Math.abs(vx) < 0.02) vx = 0;
-            if (Math.abs(vy) < 0.02) vy = 0;
+    var prevT = 0;
+    function tick(t) {
+        var dt = prevT ? Math.min(50, t - prevT) : 16.7; prevT = t;
+        if (!drag) {
+            if (vx || vy) {
+                tx += vx * dt; ty += vy * dt;
+                var f = Math.exp(-dt / 325);           /* coast, then settle */
+                vx *= f; vy *= f;
+                if (Math.abs(vx) < 0.002) vx = 0;
+                if (Math.abs(vy) < 0.002) vy = 0;
+            }
             /* a slow idle drift, unless motion is off */
-            var idle = !vx && !vy;
-            if (!reduce && !window.jgMotionOff && idle) { ox -= 0.12; oy -= 0.08; idle = false; }
-            if (!idle) place();
+            if (!reduce && !window.jgMotionOff) { tx -= 0.0072 * dt; ty -= 0.0048 * dt; }
         }
+        var e = 1 - Math.exp(-dt / 85);                /* how quickly the wall catches up */
+        var dx = tx - ox, dy = ty - oy;
+        if (Math.abs(dx) > 0.005 || Math.abs(dy) > 0.005) { ox += dx * e; oy += dy * e; place(); }
         requestAnimationFrame(tick);
     }
-
     var lastW = 0, lastH = 0;
     function resize() {
         if (Math.abs(window.innerWidth - lastW) < 2 && Math.abs(window.innerHeight - lastH) < 120) return;

@@ -1498,3 +1498,6 @@ html.intro-on, html.intro-on body { overflow: hidden; }
 /* flat, straight wall that glides smoothly */
 .wall__stage { perspective: none; }
 .wall__cell { will-change: transform; }
+/* one plane carries the whole wall; only it moves each frame */
+.wall__plane { position: absolute; inset: 0; }
+.wall__cell { will-change: transform; }   /* each screen keeps its own GPU layer, so nothing re-paints while the plane glides */
