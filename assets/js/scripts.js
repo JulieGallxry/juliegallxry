@@ -984,9 +984,10 @@
 })();
 
 /* ---------- Homepage intro (Cappen-style) --------------------------------
-   Julie's work deals itself onto a card in the middle of the screen; each new
-   photo lands on top and the earlier ones squash into a shrinking stack below,
-   while the card slowly grows. Then the screen lifts away to the wall. */
+   1. a small square in the centre flickers through Julie's best work
+   2. the last photo grows, the earlier ones squash into a stack underneath
+   3. it all shrinks back and lines up into one tall column of squares
+   4. the column fades away from the bottom up, then the page appears */
 (function () {
     var box = document.getElementById('cx-intro');
     if (!box) return;
@@ -999,59 +1000,92 @@
             d.i.forEach(function (p) { if (!/ins-tile|book-2/.test(p[0])) pics.push(p[0]); });
         });
     } catch (e) {}
-    /* shuffle lightly so projects alternate */
     var order = [];
     for (var r = 0; r < 3; r++) for (var j = r; j < pics.length; j += 3) order.push(pics[j]);
-    pics = order.slice(0, 22);
+    pics = order.slice(0, 16);
     pics.forEach(function (src) { var im = new Image(); im.src = src; });
-    var cards = [], step = 0, done = false, STEPS = pics.length, DEPTH = 7;
-    var timer = null;
 
-    function layout() {
-        var m = Math.min(window.innerWidth, window.innerHeight * 1.4);
-        var t = Math.min(1, step / STEPS);
-        var small = window.innerWidth < 900;
-        var S = m * ((small ? 0.16 : 0.07) + (small ? 0.36 : 0.17) * (1 - Math.pow(1 - t, 2)));     /* the top card grows */
-        var y = -S / 2;
-        for (var i = 0; i < cards.length; i++) {
-            var c = cards[i], w, h;
-            if (i === 0) { w = S; h = S; }
-            else { w = S * Math.max(0.3, 0.8 - 0.075 * i); h = S * 0.15 * Math.pow(0.68, i - 1); }
-            c.style.width = w + 'px'; c.style.height = h + 'px';
-            c.style.transform = 'translate(' + (-w / 2) + 'px,' + y + 'px)';
-            c.style.zIndex = 100 - i;
-            c.style.opacity = i >= DEPTH ? 0 : 1;
-            y += h;
-        }
-        while (cards.length > DEPTH + 1) { var old = cards.pop(); old.remove(); }
+    var COL = 8;                                     /* how many squares line up at the end */
+    var done = false, timers = [], flick = null, k = 0;
+    var W, H, S0;
+    function sizes() {
+        W = window.innerWidth; H = window.innerHeight;
+        S0 = Math.min(Math.max(56, W * 0.062), (H * 0.95) / (COL * 1.08));
     }
-    function deal() {
-        if (done) return;
-        if (step >= STEPS) { clearInterval(timer); setTimeout(finish, 450); return; }
-        var c = document.createElement('div');
-        c.className = 'cx-card';
-        c.style.backgroundImage = 'url("' + pics[step] + '")';
-        stage.appendChild(c);
-        cards.unshift(c);
-        step++;
-        layout();
+    sizes();
+    function put(el, x, y, w, h, o) {       /* x, y = centre, relative to the screen centre */
+        el.style.width = w + 'px'; el.style.height = h + 'px';
+        el.style.transform = 'translate(' + (x - w / 2) + 'px,' + (y - h / 2) + 'px)';
+        if (o != null) el.style.opacity = o;
+    }
+    /* phase 1: one small square, flickering */
+    var main = document.createElement('div');
+    main.className = 'cx-card is-main';
+    stage.appendChild(main);
+    put(main, 0, 0, S0, S0, 1);
+    function flickNext() { main.style.backgroundImage = 'url("' + pics[k % pics.length] + '")'; k++; }
+    flickNext();
+    flick = setInterval(function () { if (k < pics.length) flickNext(); }, 110);
+
+    /* the last COL photos become the stack / column */
+    var cards = [];
+    function phaseStack() {
+        clearInterval(flick);
+        var last = pics.slice(Math.max(0, k - COL), k);   /* oldest … newest (newest is on show) */
+        main.style.backgroundImage = 'url("' + last[last.length - 1] + '")';
+        cards = [main];
+        for (var i = last.length - 2; i >= 0; i--) {
+            var c = document.createElement('div');
+            c.className = 'cx-card';
+            c.style.backgroundImage = 'url("' + last[i] + '")';
+            put(c, 0, 0, S0, S0 * 0.1, 0);
+            stage.insertBefore(c, stage.firstChild);
+            cards.push(c);                         /* cards[0] = newest … cards[n] = oldest */
+        }
+        requestAnimationFrame(function () { requestAnimationFrame(function () {
+            var S1 = S0 * 2, y = -S1 / 2 - S0 * 0.4;
+            put(main, 0, y, S1, S1, 1);
+            var top = y + S1 / 2;
+            for (var i = 1; i < cards.length; i++) {
+                var h = S1 * 0.15 * Math.pow(0.7, i - 1), w = S1 * Math.max(0.35, 0.82 - 0.08 * i);
+                put(cards[i], 0, top + h / 2, w, h, 1);
+                top += h;
+            }
+        }); });
+    }
+    function phaseColumn() {
+        /* everything shrinks back to the small square and lines up, oldest at the top */
+        var n = cards.length, gap = S0 * 0.08, total = n * S0 + (n - 1) * gap;
+        for (var i = 0; i < n; i++) {
+            var row = n - 1 - i;                    /* newest at the bottom, like Cappen */
+            put(cards[i], 0, -total / 2 + S0 / 2 + row * (S0 + gap), S0, S0, 1);
+        }
+        box.classList.add('is-column');
+    }
+    function phaseFade() {
+        /* fade the column out from the bottom up */
+        for (var i = 0; i < cards.length; i++) {
+            cards[i].style.transitionDelay = (i * 70) + 'ms';
+            cards[i].style.opacity = 0;
+        }
+        box.classList.add('is-fading');
     }
     function finish() {
         if (done) return;
         done = true;
-        clearInterval(timer);
+        clearInterval(flick); timers.forEach(clearTimeout);
         try { sessionStorage.setItem('jg-cx', 'seen'); } catch (e) {}
         box.classList.add('is-out');
         document.documentElement.classList.remove('intro-on');
-        setTimeout(function () { if (box.parentNode) box.parentNode.removeChild(box); }, 1000);
+        setTimeout(function () { if (box.parentNode) box.parentNode.removeChild(box); }, 900);
     }
-    setTimeout(function () { box.classList.add('is-on'); }, 60);
-    deal();
-    timer = setInterval(deal, 125);
-    window.addEventListener('resize', layout);
+    timers.push(setTimeout(function () { box.classList.add('is-on'); }, 60));
+    timers.push(setTimeout(phaseStack, 1800));
+    timers.push(setTimeout(phaseColumn, 2900));
+    timers.push(setTimeout(phaseFade, 3900));
+    timers.push(setTimeout(finish, 4700));
     box.addEventListener('click', finish);
     window.addEventListener('wheel', finish, { once: true, passive: true });
     window.addEventListener('keydown', finish, { once: true });
     window.addEventListener('touchmove', finish, { once: true, passive: true });
-    setTimeout(finish, 6000);   /* never trap anyone */
 })();
