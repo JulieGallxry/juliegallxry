@@ -536,13 +536,15 @@
     var nameEl = document.querySelector('.js-reel-name');
     var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     /* phones get a full-screen flipbook instead of the pile */
-    var flip = stage.clientWidth < 600;
+    /* phone layout is decided by the screen, not the photo area (which is narrow on laptops too) */
+    var PHONE = window.matchMedia ? window.matchMedia('(max-width: 899px)').matches : window.innerWidth < 900;
+    var flip = PHONE;
     if (flip) stage.classList.add('is-flip');
     var SPEED = flip ? 1100 : 1000, MAX = flip ? 2 : 8;
     var PAGES = { 'Loom': 'loom', 'Alka Seltzer': 'alka-seltzer', 'Kultura': 'kultura', 'Chronos': 'chronos', 'Drift & Glow': 'drift-glow', 'Paper Club': 'paper-club' };
     var i = 0, z = 1, shown = [], paused = 0;
     var mx = 0, my = 0, ex = 0, ey = 0;
-    var AMP = stage.clientWidth < 600 ? 14 : 46;   /* how far the pile leans/sways */              /* cursor target and eased value, -1…1 */
+    var AMP = PHONE ? 14 : 46;   /* how far the pile leans/sways */              /* cursor target and eased value, -1…1 */
     function parked(img) { return !!(img.__parked || img.style.translate); }
     /* grabbing a photo parks it: it stops sinking so it stays exactly where it's dropped */
     stage.addEventListener('pointerdown', function (e) {
@@ -573,7 +575,7 @@
         }
         var W = stage.clientWidth, H = stage.clientHeight;
         var k = parseFloat(img.getAttribute('data-scale')) || 1;   /* some photos are set to show smaller */
-        var phone = W < 600;
+        var phone = PHONE;
         var h = H * (phone ? 0.24 + Math.random() * 0.12 : 0.5 + Math.random() * 0.38) * k;
         var ratio = (img.naturalWidth && img.naturalHeight) ? img.naturalWidth / img.naturalHeight : 1.4;
         var w = Math.min(h * ratio, W * (phone ? 0.74 : 0.62) * k); h = w / ratio;
