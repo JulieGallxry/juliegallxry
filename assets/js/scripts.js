@@ -535,7 +535,8 @@
     stage.addEventListener('pointerdown', function () { paused = Date.now() + 2500; });
     function place(img) {
         var W = stage.clientWidth, H = stage.clientHeight;
-        var h = H * (0.42 + Math.random() * 0.5);                 /* 42–92% of the band */
+        var k = parseFloat(img.getAttribute('data-scale')) || 1;   /* some photos are set to show smaller */
+        var h = H * (0.42 + Math.random() * 0.5) * k;             /* 42–92% of the band */
         var ratio = (img.naturalWidth && img.naturalHeight) ? img.naturalWidth / img.naturalHeight : 1.4;
         var w = Math.min(h * ratio, W * 0.55); h = w / ratio;
         img.style.width = w + 'px';
