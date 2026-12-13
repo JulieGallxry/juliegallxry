@@ -634,3 +634,20 @@
         Array.prototype.forEach.call(pieces(), function (el) { glide(el); el.style.translate = ''; el.style.zIndex = ''; });
     });
 })();
+
+/* ---------- Homepage: header + white band + ticker fill the first screen -- */
+(function () {
+    var band = document.querySelector('.mh'), head = document.querySelector('.ph-head'), tick = document.querySelector('.mh-tick');
+    if (!band) return;
+    var lastW = 0;
+    function fit(force) {
+        /* phones fire resize while the address bar slides; only refit when the width changes */
+        if (!force && window.innerWidth === lastW) return;
+        lastW = window.innerWidth;
+        var h = window.innerHeight - (head ? head.offsetHeight : 0) - (tick ? tick.offsetHeight : 0);
+        band.style.height = Math.max(window.innerWidth < 900 ? 420 : 380, h) + 'px';
+    }
+    fit(true);
+    window.addEventListener('resize', function () { fit(false); });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { fit(true); });
+})();

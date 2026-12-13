@@ -930,7 +930,7 @@ body { padding-bottom: calc(96 * var(--u)); }
     .ab-split__text { margin-top: 32px; font-size: 13px; }
 
     /* homepage (MUDA-style) + play */
-    .home .mh { height: auto; padding-bottom: 44px; }
+    .home .mh { display: flex; flex-direction: column; height: auto; padding-bottom: 44px; }
     .mh__info { position: relative; left: auto; top: auto; display: block; width: auto; padding: 20px var(--m) 0; }
     .mh__name { font-size: 20px; }
     .mh__line { font-size: 16px; }
@@ -940,7 +940,7 @@ body { padding-bottom: calc(96 * var(--u)); }
     .mh__chip--light { margin-right: 10px; }
     .mh__text { margin-top: 14px; font-size: 14px; }
     .mh__stamp { margin-top: 14px !important; font-size: 10.5px; }
-    .mh__stage { position: relative; top: auto; left: auto; right: auto; bottom: auto; height: 300px; margin: 24px var(--m) 0; }
+    .mh__stage { position: relative; top: auto; left: auto; right: auto; bottom: auto; flex: 1 1 auto; min-height: 260px; margin: 24px var(--m) 0; }
     .mh-sq { display: none; }
     .mh__hint { display: none; }
     .mh-tick__set span { padding: 9px 24px 9px 0; font-size: 24px; }
