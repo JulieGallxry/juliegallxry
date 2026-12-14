@@ -920,7 +920,17 @@
     window.addEventListener('pointerup', end);
     window.addEventListener('pointercancel', end);
     /* a drag is not a click */
-    wall.addEventListener('click', function (e) { if (moved > 6) { e.preventDefault(); e.stopPropagation(); } }, true);
+    wall.addEventListener('click', function (e) {
+        if (moved > 6) { e.preventDefault(); e.stopPropagation(); return; }
+        /* phones: a tap lights the screen up in its project colours first, then opens it */
+        var cell = e.target.closest('.wall__cell');
+        if (!cell || !window.matchMedia('(hover: none)').matches || e.metaKey || e.ctrlKey) return;
+        e.preventDefault();
+        cell.classList.add('is-pressed');
+        setTimeout(function () { window.location.href = cell.href; }, 420);
+    }, true);
+    /* coming back with the browser's back button: clear the lit screen */
+    window.addEventListener('pageshow', function () { [].forEach.call(document.querySelectorAll('.wall__cell.is-pressed'), function (c) { c.classList.remove('is-pressed'); }); });
     wall.addEventListener('dragstart', function (e) { e.preventDefault(); });
     /* like Phantom, the wall only moves when you drag it: scrolling does nothing */
     wall.addEventListener('wheel', function (e) { e.preventDefault(); }, { passive: false });

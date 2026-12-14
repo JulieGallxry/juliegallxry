@@ -1605,3 +1605,17 @@ html.intro-on, html.intro-on body { overflow: hidden; }
 /* Paper Club: the case study as one seamless stream, like the original site */
 .pj-stream { display: flex; flex-direction: column; gap: 0; }
 .pj-stream img { display: block; width: 100%; height: auto; margin: 0; }
+/* phones: the same project-colour haze when a screen is tapped */
+@media (hover: none) {
+    .wall__cell::before { display: block; transition-duration: 0.35s; }
+    .wall__cell.is-pressed::before, .wall__cell:active::before { opacity: 1; }
+    .wall__cell.is-pressed .wall__img img { transform: scale(1.06); }
+}
+/* phones: no grey tap flash, and no "stuck" hover colour after scrolling — only the tapped screen lights up */
+.wall__cell { -webkit-tap-highlight-color: transparent; }
+@media (hover: none) {
+    .wall__cell:hover::before { opacity: 0; }
+    .wall__cell:hover .wall__img img { transform: none; }
+    .wall__cell.is-pressed::before { opacity: 1; }
+    .wall__cell.is-pressed .wall__img img { transform: scale(1.06); }
+}
