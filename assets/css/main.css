@@ -688,19 +688,15 @@ body { padding-bottom: calc(96 * var(--u)); }
 
 /* ---------- Footer (Figma y 5168–5806) --------------------------------- */
 
-.footer { position: relative; height: calc(638 * var(--u)); background: var(--dark); color: #fff; overflow: hidden; }
-.footer__logo { position: absolute; left: calc(var(--gx) + 40 * var(--u)); top: calc(80 * var(--u)); width: calc(432 * var(--u)); height: calc(282 * var(--u)); background: rgba(0,0,0,0.2); display: grid; place-items: center; overflow: hidden; }
-.footer__logo img { max-width: 80%; max-height: 80%; object-fit: contain; }
-.footer__col { position: absolute; top: calc(169 * var(--u)); font-size: calc(24 * var(--u)); font-weight: 500; line-height: 1.1; letter-spacing: -0.025em; text-transform: uppercase; }
-.footer__col--follow { left: calc(var(--gx) + 606 * var(--u)); width: calc(325 * var(--u)); }
-.footer__col--contact { left: calc(var(--gx) + 1015 * var(--u)); white-space: nowrap; }
-.footer__label { margin-bottom: 1.1em; }
-.footer a { text-decoration: none; }
-.footer a:hover { text-decoration: underline; text-underline-offset: 4px; }
-.footer__wordmark {
-    position: absolute; left: calc(50% - calc(766 * var(--u))); top: calc(420 * var(--u)); margin: 0;
-    color: var(--paper); font-size: calc(185 * var(--u)); font-weight: 700; line-height: 1.21; letter-spacing: -0.025em; white-space: nowrap;
-}
+.footer { position: relative; margin-top: calc(120 * var(--u)); background: #222; color: #fff; overflow: hidden; padding: calc(70 * var(--u)) calc(40 * var(--u)) calc(150 * var(--u)); }
+.footer a, .footer button { color: inherit; text-decoration: none; }
+.footer .footer__all { display: block; margin: 0; color: #434343; font-weight: 700; letter-spacing: -.055em; line-height: .9; white-space: nowrap; font-size: 15vw; transition: color .35s; }
+.footer__all span { display: inline-block; }
+.footer .footer__all:hover { color: #5a5a5a; }
+.footer__row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: calc(12 * var(--u)) calc(28 * var(--u)); margin-top: calc(40 * var(--u)); font-family: var(--f-thermal); font-size: calc(12 * var(--u)); letter-spacing: .06em; text-transform: uppercase; color: rgba(255,255,255,.5); }
+.footer__row nav { display: flex; flex-wrap: wrap; gap: calc(28 * var(--u)); }
+.footer__row a, .footer__row button { color: rgba(255,255,255,.75); background: none; border: 0; padding: 0; font: inherit; letter-spacing: inherit; text-transform: inherit; }
+.footer__row a:hover, .footer__row button:hover { color: #fff; }
 
 /* ---------- Inner pages (projects, pages, categories) ------------------ */
 
@@ -1003,16 +999,13 @@ body { padding-bottom: calc(96 * var(--u)); }
     .home .beyond__idx { margin-top: 40px; }
 
     /* footer */
-    .footer { height: auto; padding: 48px var(--m) 0; display: grid; gap: 32px; }
-    .footer > * { position: static; }
-    .footer .footer__logo { display: none; }
-    .footer .footer__col { width: auto; font-size: 18px; white-space: normal; overflow-wrap: anywhere; }
-    .footer__label { margin-bottom: 0.8em; }
-    .footer .footer__wordmark { margin: 0 0 -2.4vw -1.4vw; font-size: 12.2vw; line-height: 1; }
+    .footer { margin-top: 64px; padding: 36px 16px 120px; }
+    .footer__row { font-size: 10px; margin-top: 28px; gap: 10px 18px; }
+    .footer__row nav { gap: 18px; }
 }
 
 /* Inter metric fine-tuning against the Figma render */
-.footer__wordmark, .beyond__title, .beyond__headline, .meta, .footer__col { letter-spacing: -0.02em; }
+.beyond__title, .beyond__headline, .meta { letter-spacing: -0.02em; }
 
 /* ---------- Titles share the JULIE GALLXRY™ wordmark face ---------------
    Inter SemiBold, tight tracking, capitals — same as the hero wordmark. */
@@ -1084,7 +1077,6 @@ body { padding-bottom: calc(96 * var(--u)); }
 .pj-related { margin: calc(160 * var(--u)) var(--pad) 0; }
 .pj-related__head { display: flex; align-items: end; justify-content: space-between; gap: calc(20 * var(--u)); margin-bottom: calc(28 * var(--u)); padding-bottom: calc(18 * var(--u)); border-bottom: 1px solid var(--rule); }
 .pj-related__title { margin: 0; font-size: calc(44 * var(--u)); font-weight: 600; line-height: 1; letter-spacing: -0.04em; }
-.pj-pill { display: inline-flex; align-items: center; gap: calc(8 * var(--u)); padding: calc(10 * var(--u)) calc(18 * var(--u)); border-radius: 999px; background: var(--blue); color: #fff; font-size: calc(15 * var(--u)); font-weight: 500; text-decoration: none; }
 .pj-related__grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: calc(24 * var(--u)); }
 .pj-card { display: grid; grid-template-columns: 1fr auto; gap: calc(10 * var(--u)) calc(12 * var(--u)); color: var(--ink); text-decoration: none; }
 .pj-card__img { grid-column: 1 / -1; aspect-ratio: 4 / 3; overflow: hidden; background: #e6e6e6; }
@@ -1114,7 +1106,6 @@ body { padding-bottom: calc(96 * var(--u)); }
     .pj-pair { grid-template-columns: 1fr; }
     .pj-related { margin-top: 80px; }
     .pj-related__title { font-size: 28px; }
-    .pj-pill { padding: 9px 14px; font-size: 14px; }
     .pj-related__grid { grid-template-columns: 1fr; gap: 28px; }
     .pj-card__title { font-size: 20px; }
     .pj-card__tag { font-size: 11px; padding: 2px 7px; }
@@ -1637,3 +1628,7 @@ html.intro-on, html.intro-on body { overflow: hidden; }
     .pj-book__ribbon::before { width: 7px; height: 7px; }
     .pj-book__grid { grid-template-columns: 1fr; gap: 12px; }
 }
+
+/* Phantom-style ending: related work runs straight into the dark footer */
+body:has(> .footer) { padding-bottom: 0 !important; }
+body:has(main.wk) .footer .footer__all { display: none; }   /* already on the Work page */

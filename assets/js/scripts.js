@@ -1153,3 +1153,30 @@
     window.addEventListener('resize', align);
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(align);
 })();
+
+/* Footer: fit the wordmark edge to edge, live Pacific time, year, back to top */
+(function () {
+    var wm = document.querySelector('.js-foot-wm');
+    if (wm) {
+        var inner = wm.firstElementChild;
+        var fitWm = function () {
+            wm.style.fontSize = '100px';
+            var w = wm.clientWidth, iw = inner.getBoundingClientRect().width;
+            if (iw) wm.style.fontSize = (100 * w / iw * 0.995) + 'px';
+        };
+        fitWm();
+        window.addEventListener('resize', fitWm);
+        if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitWm);
+    }
+    var t = document.querySelector('.js-foot-time');
+    if (t) {
+        var tick = function () {
+            try { t.textContent = new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'America/Los_Angeles' }); } catch (e) {}
+        };
+        tick(); setInterval(tick, 30000);
+    }
+    var y = document.querySelector('.js-year');
+    if (y) y.textContent = new Date().getFullYear();
+    var up = document.querySelector('.js-to-top');
+    if (up) up.addEventListener('click', function () { window.scrollTo({ top: 0, behavior: 'smooth' }); });
+})();
