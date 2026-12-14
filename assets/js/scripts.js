@@ -782,7 +782,7 @@
         var avail = t.clientWidth;
         var hero = t.parentElement;
         var oneWord = !inner.querySelector('br') && !/\s/.test((inner.textContent || '').trim());
-        var maxH = hero.clientHeight * (oneWord ? 0.42 : 0.62);
+        var maxH = hero.clientHeight * (oneWord ? 0.42 : 0.74);
         var size = max;
         t.style.fontSize = size + 'px';
         size = Math.max(24, size * Math.min(avail / inner.offsetWidth, maxH / inner.offsetHeight) * (oneWord ? 0.8 : 0.98));
