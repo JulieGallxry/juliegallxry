@@ -812,14 +812,14 @@
 
     function mod(a, n) { return ((a % n) + n) % n; }
     function item(gc, gr) {
-        /* a skewed layout: going across steps 1 project, going down steps 4, so a
+        /* a skewed layout: going across steps 1 project, going down steps 5, so a
            project only comes round again 3-4 screens across and 1-2 rows down, and
            look-alike projects (2 apart in the list) never touch. Its photo is picked
            so the same picture never shows twice in one view. */
-        var n = data.length, line = gc + 4 * gr;
+        var n = data.length, line = gc + 5 * gr;
         var k = mod(line, n), lap = Math.floor(line / n);
         var d = data[k], L = d.i.length;
-        var v = mod(3 * gr + lap - 2 * gc, L);   /* searched for 12 projects: no photo repeats within 4 across x 2 down, or 2 across x 4 down */
+        var v = mod(-4 * gr - 3 * lap - 2 * gc, L);   /* searched for 13 projects: the same photo is always at least 5 screens away */
         return { d: d, v: v, key: k + ':' + v };
     }
     function fill(cell, it) {

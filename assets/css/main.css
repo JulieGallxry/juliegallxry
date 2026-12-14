@@ -1619,3 +1619,21 @@ html.intro-on, html.intro-on body { overflow: hidden; }
     .wall__cell.is-pressed::before { opacity: 1; }
     .wall__cell.is-pressed .wall__img img { transform: scale(1.06); }
 }
+
+/* Pulse Arts sections — same look as the other project pages: mono label, hairline rule, images in the site grid */
+.pj-book { max-width: calc(1080 * var(--u)); margin: calc(24 * var(--u)) auto 0; padding: 0 var(--pad); box-sizing: content-box; }
+.pj-book__ribbon {
+    display: flex; align-items: center; gap: calc(10 * var(--u)); margin: calc(96 * var(--u)) 0 calc(24 * var(--u)); padding-top: calc(18 * var(--u)); border-top: 1px solid var(--rule);
+    font-family: var(--f-thermal); font-size: calc(12 * var(--u)); font-weight: 400; letter-spacing: 0.04em; text-transform: uppercase;
+}
+.pj-book__ribbon::before { content: ""; width: calc(8 * var(--u)); height: calc(8 * var(--u)); border-radius: 50%; background: var(--ink); }
+.pj-book__ribbon:first-child { margin-top: calc(72 * var(--u)); }
+.pj-book__grid { display: grid; grid-template-columns: 1fr; gap: calc(24 * var(--u)); }
+.pj-book__slide { margin: 0; aspect-ratio: 16 / 9; overflow: hidden; background: #e6e6e6; }
+.pj-book__slide img { display: block; width: 100%; height: 100%; object-fit: cover; }
+@media (max-width: 760px) {
+    .pj-book__ribbon { margin: 56px 0 14px; padding-top: 12px; font-size: 11px; }
+    .pj-book__ribbon:first-child { margin-top: 40px; }
+    .pj-book__ribbon::before { width: 7px; height: 7px; }
+    .pj-book__grid { grid-template-columns: 1fr; gap: 12px; }
+}
