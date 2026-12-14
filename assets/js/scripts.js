@@ -851,7 +851,7 @@
         W = wall.clientWidth; H = wall.clientHeight;
         phone = W < 900;
         /* whole-pixel screen sizes, so every seam lands on the same sub-pixel and the lines stay straight */
-        cw = Math.round(phone ? W / 1.7 : Math.max(220, W / 4.3));   /* Phantom-like density, still never the same photo twice in view */
+        cw = Math.round(phone ? W / 2.1 : Math.max(200, W / 5.4));   /* zoomed out a little, closer to Phantom */   /* Phantom-like density, still never the same photo twice in view */
         ch = Math.round(cw * (phone ? 1.08 : 0.96));
         cols = Math.ceil(W / cw) + 3; rows = Math.ceil(H / ch) + 3;
         stage.innerHTML = ''; cells = [];
