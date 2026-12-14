@@ -835,6 +835,10 @@
         img.src = pic[0];
         /* every photo is cropped to a square, like the original portfolio */
         img.style.objectPosition = pic[2] || '';
+        /* hover gradient in this photo's own colours (bottom | top), like Phantom */
+        var g = (pic[3] || '').split('|');
+        a.style.setProperty('--glow-b', g[0] || 'rgba(255,255,255,0.08)');
+        a.style.setProperty('--glow-t', g[1] || g[0] || 'rgba(255,255,255,0.08)');
         a.querySelector('.wall__num').textContent = d.n;
     }
     var head = document.querySelector('.ph-head');

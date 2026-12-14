@@ -1536,3 +1536,58 @@ html.intro-on, html.intro-on body { overflow: hidden; }
 .home-template .ph-talk:hover { background: var(--blue); color: #fff; transform: scale(1.04); }
 /* even line lengths in the header description, never one word left alone */
 .ph-blurb { text-wrap: balance; }
+/* Phantom-style hover: the screen fills with a gradient in the photo's own colours */
+.wall__cell::before {
+    content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none;
+    background: linear-gradient(0deg, var(--glow-b, #222) 0%, color-mix(in srgb, var(--glow-t, #222) 78%, transparent) 100%);
+    opacity: 0; transition: opacity 0.45s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.wall__cell > * { position: relative; z-index: 1; }
+.wall__cell:hover::before, .wall__cell:focus-visible::before { opacity: 1; }
+@media (hover: none) { .wall__cell::before { display: none; } }
+/* subtler hover: a soft wash of the project's colour rising from the bottom */
+.wall__cell::before {
+    background: linear-gradient(0deg,
+        color-mix(in srgb, var(--glow-b, #222) 62%, transparent) 0%,
+        color-mix(in srgb, var(--glow-t, #222) 22%, transparent) 70%,
+        transparent 100%);
+}
+/* hover wash: between the bold and the faint versions */
+.wall__cell::before {
+    background: linear-gradient(0deg,
+        color-mix(in srgb, var(--glow-b, #222) 88%, transparent) 0%,
+        color-mix(in srgb, var(--glow-t, #222) 50%, transparent) 60%,
+        color-mix(in srgb, var(--glow-t, #222) 18%, transparent) 100%);
+}
+/* hover wash: the project's brightest colours, bold */
+.wall__cell::before {
+    background: linear-gradient(0deg,
+        var(--glow-b, #222) 0%,
+        color-mix(in srgb, var(--glow-b, #222) 55%, var(--glow-t, #222)) 45%,
+        color-mix(in srgb, var(--glow-t, #222) 75%, transparent) 100%);
+}
+/* hover wash: project colours, toned down */
+.wall__cell::before {
+    background: linear-gradient(0deg,
+        color-mix(in srgb, var(--glow-b, #222) 82%, transparent) 0%,
+        color-mix(in srgb, color-mix(in srgb, var(--glow-b, #222) 50%, var(--glow-t, #222)) 52%, transparent) 50%,
+        color-mix(in srgb, var(--glow-t, #222) 22%, transparent) 100%);
+}
+/* Phantom hover: the screen fills with the photo's own background colour, left to right */
+.wall__cell::before {
+    background: linear-gradient(90deg, var(--glow-b, #222) 0%, var(--glow-t, #222) 100%);
+    transition: opacity 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+/* hazier hover: soft clouds of the photo's colours drifting into each other, with a faint light in the middle */
+.wall__cell::before {
+    background:
+        radial-gradient(60% 55% at 50% 48%, rgba(255, 255, 255, 0.10) 0%, rgba(255, 255, 255, 0) 70%),
+        radial-gradient(90% 80% at 12% 30%, var(--glow-b, #222) 0%, transparent 72%),
+        radial-gradient(90% 85% at 92% 78%, var(--glow-t, #222) 0%, transparent 72%),
+        linear-gradient(115deg,
+            color-mix(in srgb, var(--glow-b, #222) 82%, #000) 0%,
+            color-mix(in srgb, color-mix(in srgb, var(--glow-b, #222) 50%, var(--glow-t, #222)) 90%, #fff) 50%,
+            color-mix(in srgb, var(--glow-t, #222) 70%, #000) 100%);
+    filter: saturate(0.92);
+    transition: opacity 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
