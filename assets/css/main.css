@@ -1602,3 +1602,6 @@ html.intro-on, html.intro-on body { overflow: hidden; }
             color-mix(in srgb, color-mix(in srgb, var(--glow-b, #222) 50%, var(--glow-t, #222)) 84%, #fff) 50%,
             color-mix(in srgb, var(--glow-t, #222) 58%, #000) 100%);
 }
+/* Paper Club: the case study as one seamless stream, like the original site */
+.pj-stream { display: flex; flex-direction: column; gap: 0; }
+.pj-stream img { display: block; width: 100%; height: auto; margin: 0; }
