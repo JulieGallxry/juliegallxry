@@ -768,6 +768,8 @@
 (function () {
     var t = document.querySelector('.js-pj-title');
     if (!t) return;
+    /* the stylesheet already sizes these; only older browsers and other pages need this */
+    if (t.classList.contains('pj-title--fit') && window.CSS && CSS.supports && CSS.supports('width', '1cqw')) return;
     var inner = document.createElement('span');
     inner.className = 'pj-title__in';
     while (t.firstChild) inner.appendChild(t.firstChild);

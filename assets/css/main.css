@@ -1632,3 +1632,22 @@ html.intro-on, html.intro-on body { overflow: hidden; }
 /* Phantom-style ending: related work runs straight into the dark footer */
 body:has(> .footer) { padding-bottom: 0 !important; }
 body:has(main.wk) .footer .footer__all { display: none; }   /* already on the Work page */
+
+/* Project titles: the right size is worked out here, before the page is drawn,
+   so the title never starts huge and shrinks. --tw is the width and --th the
+   height of the words, in ems (set on each title in its project file). */
+@font-face {
+    font-family: "Inter Title Fallback";
+    src: local("Arial Bold"), local("Arial-BoldMT"), local("Helvetica Neue Bold"), local("Liberation Sans Bold");
+    font-weight: 100 900; size-adjust: 98.9%; ascent-override: 98.0%; descent-override: 24.4%; line-gap-override: 0%;
+}
+.pj { --hero-h: calc(100svh - 100 * var(--u)); }
+@media (max-width: 899px) { .pj { --hero-h: calc(100svh - 80px); } }
+@supports (width: 1cqw) {
+    .pj-hero { container-type: inline-size; }
+    .pj-title--fit {
+        font-family: "Inter", "Inter Title Fallback", sans-serif;
+        font-size: max(24px, min(100cqw * 0.98 / var(--tw), var(--hero-h) * 0.725 / var(--th)));
+    }
+    .pj-title--word { font-size: max(24px, min(100cqw * 0.8 / var(--tw), var(--hero-h) * 0.335 / var(--th))); }
+}
