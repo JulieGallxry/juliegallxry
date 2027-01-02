@@ -1212,3 +1212,82 @@
     document.addEventListener('visibilitychange', all);
     all();
 })();
+
+/* Fauve: type your own words (drawn from the letter outlines, no font file) */
+(function () {
+    'use strict';
+    var box = document.querySelector('.js-fauve'), src = document.getElementById('fauve-letters');
+    if (!box || !src) return;
+    var D = JSON.parse(src.textContent), out = box.querySelector('.fv-out'), input = box.querySelector('.fv-in');
+    var START = 'a little wild', NS = 'http://www.w3.org/2000/svg';
+    var SPACE = 18, LEAD = 74, UP = 47, DOWN = 21, MAXSCALE = 7;
+
+    function clean(s) {
+        s = s.toLowerCase();
+        if (s.normalize) s = s.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+        return s.replace(/[^a-z\s]/g, '').replace(/\s+/g, ' ').trim();
+    }
+    function width(w) {
+        var x = 0;
+        for (var i = 0; i < w.length; i++) { if (i) x += D.k[w[i - 1]][w.charCodeAt(i) - 97]; x += D.g[w[i]][0]; }
+        return x;
+    }
+    // space between two words, ignoring tails that hang past the letter's body
+    function gap(a, b) { return Math.max(8, SPACE - D.g[a[a.length - 1]][3] - D.g[b[0]][2]); }
+    // split the words into n lines or fewer, keeping the widest line as short as possible
+    function lines(words, n) {
+        var ws = words.map(width), lo = Math.max.apply(null, ws), hi = ws.reduce(function (a, b) { return a + b + SPACE; }, 0), best;
+        function fill(max) {
+            var L = [], cur = [], x = 0;
+            words.forEach(function (w, i) {
+                if (cur.length && x + gap(cur[cur.length - 1], w) + ws[i] > max) { L.push({ w: cur, x: x }); cur = []; x = 0; }
+                x += (cur.length ? gap(cur[cur.length - 1], w) : 0) + ws[i]; cur.push(w);
+            });
+            L.push({ w: cur, x: x });
+            return L;
+        }
+        best = fill(hi);
+        for (var k = 0; k < 24; k++) { var mid = (lo + hi) / 2, t = fill(mid); if (t.length <= n) { best = t; hi = mid; } else lo = mid; }
+        var last = fill(lo); if (last.length <= n) best = last;
+        return best;
+    }
+    function draw() {
+        var text = clean(input.value) || START, words = text.split(' ');
+        var cs = getComputedStyle(out), W = out.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight), H = out.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+        var pick = null;
+        for (var n = 1; n <= Math.min(5, words.length); n++) {
+            var L = lines(words, n), w = Math.max.apply(null, L.map(function (l) { return l.x; })), h = UP + DOWN + (L.length - 1) * LEAD, s = Math.min(W / w, H / h, MAXSCALE);
+            if (!pick || s > pick.s * 1.02) pick = { L: L, w: w, h: h, s: s };
+        }
+        var svg = document.createElementNS(NS, 'svg');
+        svg.setAttribute('viewBox', '0 0 ' + pick.w.toFixed(2) + ' ' + pick.h);
+        svg.setAttribute('width', (pick.w * pick.s).toFixed(1)); svg.setAttribute('height', (pick.h * pick.s).toFixed(1));
+        svg.setAttribute('aria-hidden', 'true');
+        pick.L.forEach(function (l, r) {
+            var x = (pick.w - l.x) / 2, y = UP + r * LEAD;
+            l.w.forEach(function (word, j) {
+                if (j) x += gap(l.w[j - 1], word);
+                for (var i = 0; i < word.length; i++) {
+                    if (i) x += D.k[word[i - 1]][word.charCodeAt(i) - 97];
+                    D.g[word[i]][1].forEach(function (d) {
+                        var p = document.createElementNS(NS, 'path');
+                        p.setAttribute('d', d); p.setAttribute('transform', 'translate(' + x.toFixed(2) + ' ' + y + ')');
+                        svg.appendChild(p);
+                    });
+                    x += D.g[word[i]][0];
+                }
+            });
+        });
+        out.textContent = ''; out.appendChild(svg);
+        // centre on what is actually drawn
+        var b = svg.getBBox();
+        svg.setAttribute('viewBox', '0 ' + b.y.toFixed(2) + ' ' + pick.w.toFixed(2) + ' ' + b.height.toFixed(2)); svg.setAttribute('height', (b.height * pick.s).toFixed(1));
+        out.setAttribute('aria-label', text);
+    }
+    input.addEventListener('input', draw);
+    input.addEventListener('keydown', function (e) { if (e.key === 'Enter') input.blur(); });
+    out.addEventListener('click', function () { input.focus(); });
+    var t; window.addEventListener('resize', function () { clearTimeout(t); t = setTimeout(draw, 80); });
+    draw();
+})();
+/* /Fauve type box */

@@ -1721,3 +1721,21 @@ body:has(main.wk) .footer .footer__all { display: none; }   /* already on the Wo
     .ar-eph { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 8px; }
     .ar-item figcaption { gap: 6px; margin-top: 7px; font-size: 10px; letter-spacing: 0.02em; }
 }
+
+/* Fauve: type your own words */
+.fv-box { background: #fff; }
+.fv-out { display: flex; align-items: center; justify-content: center; height: calc(460 * var(--u)); padding: calc(44 * var(--u)) calc(64 * var(--u)) calc(36 * var(--u)); cursor: text; }
+.fv-out svg { display: block; max-width: 100%; overflow: visible; }
+.fv-out path { fill: #231f20; }
+.fv-bar { display: flex; flex-direction: column; align-items: center; padding: 0 calc(40 * var(--u)) calc(40 * var(--u)); }
+.fv-in { width: 100%; max-width: calc(560 * var(--u)); padding: calc(16 * var(--u)) calc(24 * var(--u)); border: 1px solid transparent; border-radius: 999px; background: #f0f0f0; color: var(--ink); font-family: var(--font); font-size: max(16px, calc(18 * var(--u))); line-height: 1.3; text-align: center; -webkit-appearance: none; appearance: none; }
+.fv-in::placeholder { color: #6b6b6b; opacity: 1; }
+.fv-in:focus { outline: none; border-color: var(--ink); background: #fff; }
+.pa .fv-note { margin-top: calc(14 * var(--u)); font-family: var(--f-thermal); font-size: calc(13 * var(--u)); line-height: 1.4; text-align: center; color: #666; }
+@media (max-width: 899px) {
+    .fv-out { height: 264px; padding: 22px 20px 20px; }
+    .fv-bar { padding: 0 16px 20px; }
+    .fv-in { max-width: none; padding: 13px 18px; }
+    .pa .fv-note { margin-top: 10px; font-size: 11px; }
+}
+/* /Fauve type box */
