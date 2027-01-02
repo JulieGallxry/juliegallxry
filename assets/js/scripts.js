@@ -1219,7 +1219,7 @@
     var box = document.querySelector('.js-fauve'), src = document.getElementById('fauve-letters');
     if (!box || !src) return;
     var D = JSON.parse(src.textContent), out = box.querySelector('.fv-out'), input = box.querySelector('.fv-in');
-    var START = 'wild grace', NS = 'http://www.w3.org/2000/svg';
+    var START = 'fauve', NS = 'http://www.w3.org/2000/svg';
     var SPACE = 18, LEAD = 74, UP = 47, DOWN = 21, MAXSCALE = 7;
 
     function clean(s) {
@@ -1227,9 +1227,12 @@
         if (s.normalize) s = s.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
         return s.replace(/[^a-z\s]/g, '').replace(/\s+/g, ' ').trim();
     }
+    // L is the plain l: used for the whole word when the script l's curl would run into the next letter
+    function plain(w) { return /l[bhijt]/.test(w) ? w.replace(/l/g, 'L') : w; }
+    function at(c) { return c === 'L' ? 26 : c.charCodeAt(0) - 97; }
     function width(w) {
         var x = 0;
-        for (var i = 0; i < w.length; i++) { if (i) x += D.k[w[i - 1]][w.charCodeAt(i) - 97]; x += D.g[w[i]][0]; }
+        for (var i = 0; i < w.length; i++) { if (i) x += D.k[w[i - 1]][at(w[i])]; x += D.g[w[i]][0]; }
         return x;
     }
     // space between two words, ignoring tails that hang past the letter's body
@@ -1252,7 +1255,7 @@
         return best;
     }
     function draw() {
-        var text = clean(input.value) || START, words = text.split(' ');
+        var text = clean(input.value) || START, words = text.split(' ').map(plain);
         var cs = getComputedStyle(out), W = out.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight), H = out.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
         var pick = null;
         for (var n = 1; n <= Math.min(5, words.length); n++) {
@@ -1268,7 +1271,7 @@
             l.w.forEach(function (word, j) {
                 if (j) x += gap(l.w[j - 1], word);
                 for (var i = 0; i < word.length; i++) {
-                    if (i) x += D.k[word[i - 1]][word.charCodeAt(i) - 97];
+                    if (i) x += D.k[word[i - 1]][at(word[i])];
                     D.g[word[i]][1].forEach(function (d) {
                         var p = document.createElementNS(NS, 'path');
                         p.setAttribute('d', d); p.setAttribute('transform', 'translate(' + x.toFixed(2) + ' ' + y + ')');
