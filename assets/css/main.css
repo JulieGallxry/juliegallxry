@@ -1692,3 +1692,7 @@ body:has(main.wk) .footer .footer__all { display: none; }   /* already on the Wo
     .pa-sw__n { width: 96px; font-size: 17px; }
     .pa-sw__v { margin-top: 0 !important; font-size: 12px; }
 }
+
+/* Loom: the boards after the labelled sections */
+.pa-rest { margin-top: calc(96 * var(--u)); }
+@media (max-width: 899px) { .pa-rest { margin-top: 52px; } }
