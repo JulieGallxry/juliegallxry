@@ -1227,8 +1227,9 @@
         if (s.normalize) s = s.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
         return s.replace(/[^a-z\s]/g, '').replace(/\s+/g, ' ').trim();
     }
-    // L is the plain l: used for the whole word when the script l's curl would run into the next letter
-    function plain(w) { return /l[bhijt]/.test(w) ? w.replace(/l/g, 'L') : w; }
+    // L is the plain l. Each l is judged on its own: plain at the end of a word, or where the
+    // script l's curl would run into the next letter. A double l always matches.
+    function plain(w) { return w.replace(/l+(?=[bhijt]|$)/g, function (m) { return m.replace(/l/g, 'L'); }); }
     function at(c) { return c === 'L' ? 26 : c.charCodeAt(0) - 97; }
     function width(w) {
         var x = 0;
