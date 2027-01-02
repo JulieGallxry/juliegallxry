@@ -1706,3 +1706,18 @@ body:has(main.wk) .footer .footer__all { display: none; }   /* already on the Wo
     .pa-flavors { gap: 8px; }
     .pa-flavor figcaption { margin-top: 8px; font-size: 13px; line-height: 1.2; }
 }
+
+/* Book of Doors: archive */
+.ar-stills { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: calc(40 * var(--u)) calc(24 * var(--u)); }
+.ar-stills .ar-item { grid-column: span 2; }
+.ar-stills .ar-item:nth-child(n+13) { grid-column: span 3; }
+.ar-eph { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: calc(24 * var(--u)); }
+.ar-item img { display: block; width: 100%; height: auto; }
+.ar-item figcaption { display: flex; gap: calc(14 * var(--u)); margin-top: calc(12 * var(--u)); font-family: var(--f-thermal); font-size: calc(13 * var(--u)); line-height: 1.3; letter-spacing: 0.04em; text-transform: uppercase; color: var(--ink); }
+.ar-stills figcaption span:last-child { margin-left: auto; }
+@media (max-width: 899px) {
+    .ar-stills { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 10px; }
+    .ar-stills .ar-item, .ar-stills .ar-item:nth-child(n+13) { grid-column: auto; }
+    .ar-eph { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 8px; }
+    .ar-item figcaption { gap: 6px; margin-top: 7px; font-size: 10px; letter-spacing: 0.02em; }
+}
