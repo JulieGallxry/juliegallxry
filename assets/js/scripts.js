@@ -1219,7 +1219,7 @@
     var box = document.querySelector('.js-fauve'), src = document.getElementById('fauve-letters');
     if (!box || !src) return;
     var D = JSON.parse(src.textContent), out = box.querySelector('.fv-out'), input = box.querySelector('.fv-in');
-    var START = 'a little wild', NS = 'http://www.w3.org/2000/svg';
+    var START = 'wild grace', NS = 'http://www.w3.org/2000/svg';
     var SPACE = 18, LEAD = 74, UP = 47, DOWN = 21, MAXSCALE = 7;
 
     function clean(s) {
