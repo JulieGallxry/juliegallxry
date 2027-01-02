@@ -1182,3 +1182,33 @@
     var up = document.querySelector('.js-to-top');
     if (up) up.addEventListener('click', function () { window.scrollTo({ top: 0, behavior: 'smooth' }); });
 })();
+
+/* ---------- Short silent loops (Kultura flavors) ---------------------------
+   They play only while on screen, and stop with the Motion button or when the
+   visitor prefers reduced motion. Stopped clips rest on the finished icon. */
+(function () {
+    var clips = document.querySelectorAll('video.js-loop');
+    if (!clips.length) return;
+    var REST = 0;
+    var mq = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+    function still() { return !!window.jgMotionOff || !!(mq && mq.matches); }
+    function sync(v) {
+        if (still() || !v.__seen || document.hidden) {
+            v.pause();
+            if (still() && v.readyState > 0) v.currentTime = REST;
+            return;
+        }
+        var p = v.play();
+        if (p && p.catch) p.catch(function () {});
+    }
+    function all() { Array.prototype.forEach.call(clips, sync); }
+    Array.prototype.forEach.call(clips, function (v) { v.muted = true; v.defaultMuted = true; v.__seen = !('IntersectionObserver' in window); });
+    if ('IntersectionObserver' in window) {
+        var io = new IntersectionObserver(function (es) { es.forEach(function (e) { e.target.__seen = e.isIntersecting; sync(e.target); }); }, { threshold: 0.2 });
+        Array.prototype.forEach.call(clips, function (v) { io.observe(v); });
+    }
+    var btn = document.querySelector('.js-motion');
+    if (btn) btn.addEventListener('click', function () { setTimeout(all, 0); });
+    document.addEventListener('visibilitychange', all);
+    all();
+})();

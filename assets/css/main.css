@@ -1699,7 +1699,8 @@ body:has(main.wk) .footer .footer__all { display: none; }   /* already on the Wo
 
 /* Kultura: flavors */
 .pa-flavors { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: calc(24 * var(--u)); }
-.pa-flavor img { display: block; width: 100%; height: auto; }
+.pa-flavor img, .pa-flavor video { display: block; width: 100%; height: auto; }
+.pa-flavor video { aspect-ratio: 1 / 1; object-fit: cover; }
 .pa-flavor figcaption { margin-top: calc(14 * var(--u)); font-size: calc(20 * var(--u)); font-weight: 600; letter-spacing: -0.02em; color: var(--ink); }
 @media (max-width: 899px) {
     .pa-flavors { gap: 8px; }
